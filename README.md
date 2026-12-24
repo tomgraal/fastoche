@@ -31,7 +31,8 @@ installer. Tout est oublié quand on ferme la fenêtre.
 Il faut Omarchy 4.6 ou plus récent, installé en français, avec leur compte ouvert.
 
 ```bash
-gh auth login        # seulement si le dépôt est privé
+command -v gh || omarchy-pkg-add-curated gh
+gh auth login        # le dépôt est privé
 gh repo clone tomgraal/siiimple
 cd siiimple
 ./installer.sh
@@ -39,8 +40,7 @@ cd siiimple
 
 L'installation demande qui appeler en cas de souci. La banque, elle, se choisit dans
 une liste au premier démarrage. Le bouton « Banque » affiche ensuite les leurs, à
-ouvrir, ajouter ou retirer. Si l'une
-n'est pas dans la liste, remplissez `BANQUE_NOM` et `BANQUE_URL` : copiez l'adresse
+ouvrir, ajouter ou retirer. Si l'une n'est pas dans la liste, remplissez `BANQUE_NOM` et `BANQUE_URL` : copiez l'adresse
 depuis un courrier de la banque plutôt que depuis un moteur de recherche. Ces
 réponses restent dans `~/.config/siiimple/reglages.conf`, jamais dans le dépôt ;
 pour en changer, modifiez ce fichier et relancez `./installer.sh`.
