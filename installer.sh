@@ -88,6 +88,7 @@ cp -r "$ici/theme" "$THEME"
 # Applications ----------------------------------------------------------------------
 
 mkdir -p "$APPLIS" "$ICONES"
+rm -f -- "$APPLIS"/siiimple-*.desktop
 cp "$ici"/config/icones/*.svg "$ICONES/"
 gtk-update-icon-cache -qtf "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
 
@@ -105,20 +106,28 @@ renommer() {
   mv "$APPLIS/.siiimple.tmp" "$APPLIS/$1.desktop"
   ajouter "$1" "$2" "$3"
 }
-# site <identifiant> <nom> <icône> <adresse> : un site dans sa propre fenêtre.
+# site <identifiant> <nom> <icône> <adresse> : un site dans sa propre fenêtre,
+# trouvable dans « Toutes les applications ».
 site() {
   omarchy-webapp-install "$1" "$4" "siiimple-$3" >/dev/null
   sed -i "s/^Name=.*/Name=$2/; s/^Comment=.*/Comment=$2/" "$APPLIS/$1.desktop"
-  ajouter "$1" "$2" "$3"
 }
 
 renommer omarchy-browser "Internet" internet
-[[ -z $COURRIER_URL ]] || site siiimple-courrier "Courrier" courrier "$COURRIER_URL"
+[[ -z $COURRIER_URL ]] || { site siiimple-courrier "Courrier" courrier "$COURRIER_URL"; ajouter siiimple-courrier "Courrier" courrier; }
 "$CONFIG/bin/siiimple-banque" lanceur
 ajouter siiimple-banque "Banque" banque
-site siiimple-impots "Impôts" impots https://www.impots.gouv.fr/accueil
+while IFS=$'\t' read -r id nom icone url; do
+  site "$id" "$nom" "$icone" "$url"
+done < <(jq -r '.[] | [.id, .nom, .icone, .url] | @tsv' "$CONFIG/accueil/services.json")
+printf '%s\n' '[Desktop Entry]' Type=Application "Name=Services publics" Icon=siiimple-services \
+  "Exec=quickshell ipc -p \"$CONFIG/accueil\" call services afficher" >"$APPLIS/siiimple-services.desktop"
+ajouter siiimple-impots "Impôts" impots
+ajouter siiimple-services "Services publics" services
 site siiimple-facebook "Facebook" facebook https://www.facebook.com/
+ajouter siiimple-facebook "Facebook" facebook
 site siiimple-youtube "YouTube" youtube https://www.youtube.com/
+ajouter siiimple-youtube "YouTube" youtube
 renommer org.gnome.Shotwell "Photos" photos
 renommer org.gnome.Nautilus "Documents" documents
 printf '%s\n' "$accueil" >"$CONFIG/accueil/applis.json"

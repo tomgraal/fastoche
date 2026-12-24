@@ -12,6 +12,7 @@ ShellRoot {
   property date maintenant: new Date()
 
   ChoixBanque {}
+  ChoixService {}
 
   FileView {
     path: Quickshell.shellPath("applis.json")

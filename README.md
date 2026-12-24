@@ -10,8 +10,9 @@ sur un Mac.
 
 ## Ce qui change
 
-- **Écran d'accueil** : Internet, Courrier, Banque, Impôts, Facebook, YouTube, Photos, Documents, chacun avec son nom. Recliquer sur une appli ouverte la ramène, sans en ouvrir une seconde.
+- **Écran d'accueil** : Internet, Courrier, Banque, Impôts, Services publics, Facebook, YouTube, Photos, Documents, chacun avec son nom. Recliquer sur une appli ouverte la ramène, sans en ouvrir une seconde.
 - **Fenêtres** : elles s'ouvrent en grand, avec trois boutons à gauche (× fermer, − ranger dans le dock, + agrandir ou réduire). Le dock reste toujours visible.
+- **Services publics** : Sécurité sociale, Mon espace santé, retraite, impôts, papiers d'identité, Service Public, CAF, amendes, France Travail. Ces boutons mènent aux sites officiels sans passer par un moteur de recherche. La liste est dans `config/accueil/services.json`.
 - **Barre du haut** : `Accueil` range tout ; `Menu` permet de voir plus gros, d'afficher qui appeler, d'éteindre. À droite, le son, le Wi-Fi et la batterie.
 - **Clavier** : aucun raccourci caché. Restent le volume, la luminosité, Alt+Tab, Alt+F4, Impr. écran, et Super+C/V/X/A.
 - **Navigateur** : bloqueur de publicités (uBlock Origin Lite) installé d'office, demandes de notifications des sites refusées, autres extensions du magasin interdites. Chrome affiche alors « Géré par votre organisation » : c'est normal.
@@ -34,8 +35,8 @@ cd siiimple
 ```
 
 L'installation demande qui appeler en cas de souci. La banque, elle, se choisit dans
-une liste au premier démarrage. `Menu` > `Mes banques` permet d'en ajouter ou d'en
-retirer ; à partir de deux, le bouton « Banque » demande laquelle ouvrir. Si l'une
+une liste au premier démarrage. Le bouton « Banque » affiche ensuite les leurs, à
+ouvrir, ajouter ou retirer. Si l'une
 n'est pas dans la liste, remplissez `BANQUE_NOM` et `BANQUE_URL` : copiez l'adresse
 depuis un courrier de la banque plutôt que depuis un moteur de recherche. Ces
 réponses restent dans `~/.config/siiimple/reglages.conf`, jamais dans le dépôt ;

@@ -1,0 +1,5 @@
+#!/bin/bash
+# Pas de systemd dans le bac à sable : la commande est lancée en arrière-plan,
+# comme le fait Omarchy pour ouvrir le navigateur.
+while [[ ${1:-} == -* ]]; do [[ $1 == -- ]] && { shift; break; }; shift; done
+setsid "$@" >/dev/null 2>&1 &

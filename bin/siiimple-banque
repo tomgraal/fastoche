@@ -1,8 +1,7 @@
 #!/bin/bash
 # Les banques derrière le bouton « Banque ».
 #
-#   siiimple-banque ouvrir          ouvre la banque, ou demande laquelle s'il y en a plusieurs
-#   siiimple-banque gerer           affiche « Mes banques »
+#   siiimple-banque ouvrir          affiche ses banques, ou demande laquelle ajouter
 #   siiimple-banque ajouter <id>    ajoute une banque de banques.json
 #   siiimple-banque retirer <id>    en retire une
 #   siiimple-banque liste           les banques choisies, en JSON
@@ -49,17 +48,11 @@ ecrire_lanceurs() {
   done < <(liste | jq -r '.[] | [.id, .nom, .url] | @tsv')
 }
 
-afficher() { exec quickshell ipc -p "$dossier/accueil" call banque "$1"; }
-
 case ${1:-} in
   ouvrir)
-    case $(liste | jq length) in
-      0) afficher demander ;;
-      1) exec "$dossier/bin/siiimple-ouvrir" "siiimple-banque-$(liste | jq -r '.[0].id')" ;;
-      *) afficher mesBanques ;;
-    esac
+    [[ $(liste) == "[]" ]] && page=demander || page=mesBanques
+    exec quickshell ipc -p "$dossier/accueil" call banque "$page"
     ;;
-  gerer) afficher mesBanques ;;
   ajouter)
     # Seules les banques de la liste vérifiée sont acceptées.
     jq -e --arg id "${2:?banque manquante}" 'any(.[]; .id == $id)' "$dossier/accueil/banques.json" >/dev/null
@@ -82,5 +75,5 @@ case ${1:-} in
   liste) liste ;;
   lanceur) ecrire_lanceurs ;;
   a-demander) [[ $(liste) == "[]" && ! -e $dossier/banque-demandee ]] ;;
-  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
