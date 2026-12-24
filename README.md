@@ -34,8 +34,9 @@ cd siiimple
 ```
 
 L'installation demande qui appeler en cas de souci. La banque, elle, se choisit dans
-une liste au premier démarrage, puis dans `Menu` > `Changer de banque`. Si elle n'y
-est pas, mettez son adresse dans `BANQUE_URL` (voir plus bas) : copiez-la
+une liste au premier démarrage. `Menu` > `Mes banques` permet d'en ajouter ou d'en
+retirer ; à partir de deux, le bouton « Banque » demande laquelle ouvrir. Si l'une
+n'est pas dans la liste, remplissez `BANQUE_NOM` et `BANQUE_URL` : copiez l'adresse
 depuis un courrier de la banque plutôt que depuis un moteur de recherche. Ces
 réponses restent dans `~/.config/siiimple/reglages.conf`, jamais dans le dépôt ;
 pour en changer, modifiez ce fichier et relancez `./installer.sh`.

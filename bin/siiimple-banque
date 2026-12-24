@@ -1,43 +1,86 @@
 #!/bin/bash
-# La banque derrière le bouton « Banque ».
+# Les banques derrière le bouton « Banque ».
 #
-#   siiimple-banque demander        affiche l'écran de choix
-#   siiimple-banque choisir <id>    retient une banque de banques.json
-#   siiimple-banque lanceur         réécrit le bouton d'après reglages.conf
+#   siiimple-banque ouvrir          ouvre la banque, ou demande laquelle s'il y en a plusieurs
+#   siiimple-banque gerer           affiche « Mes banques »
+#   siiimple-banque ajouter <id>    ajoute une banque de banques.json
+#   siiimple-banque retirer <id>    en retire une
+#   siiimple-banque liste           les banques choisies, en JSON
+#   siiimple-banque lanceur         réécrit les boutons d'après reglages.conf
 #   siiimple-banque a-demander      réussit si la question n'a jamais été posée
 set -euo pipefail
 
 dossier=$HOME/.config/siiimple
 reglages=$dossier/reglages.conf
-lanceur=$HOME/.local/share/applications/siiimple-banque.desktop
-adresse() { (BANQUE_URL=""; source "$reglages"; printf '%s' "$BANQUE_URL"); }
+applis=$HOME/.local/share/applications
 
-ecrire_lanceur() {
-  local url
-  url=$(adresse)
-  if [[ -n $url ]]; then
-    omarchy-webapp-install siiimple-banque "$url" siiimple-banque >/dev/null
-    sed -i 's/^Name=.*/Name=Banque/; s/^Comment=.*/Comment=Banque/' "$lanceur"
+BANQUES="" BANQUE_URL="" BANQUE_NOM=""
+source "$reglages"
+
+# Celles de la liste vérifiée, dans l'ordre choisi, puis celle ajoutée à la main.
+liste() {
+  jq -c --arg ids "$BANQUES" --arg url "$BANQUE_URL" --arg nom "${BANQUE_NOM:-Ma banque}" '
+    . as $toutes
+    | [$ids | splits(" +") | select(. != "") as $id | $toutes[] | select(.id == $id)]
+      + (if $url == "" then [] else [{ id: "autre", nom: $nom, url: $url }] end)
+  ' "$dossier/accueil/banques.json"
+}
+
+# regler <nom> <valeur>
+regler() {
+  if grep -q "^$1=" "$reglages"; then
+    sed -i "s|^$1=.*|$1=\"$2\"|" "$reglages"
   else
-    # Pas encore choisie : le bouton pose la question.
-    printf '%s\n' '[Desktop Entry]' Type=Application Name=Banque Icon=siiimple-banque \
-      "Exec=\"$dossier/bin/siiimple-banque\" demander" >"$lanceur"
+    printf '%s="%s"\n' "$1" "$2" >>"$reglages"
   fi
 }
 
+ecrire_lanceurs() {
+  local id nom url
+  mkdir -p "$applis"
+  printf '%s\n' '[Desktop Entry]' Type=Application Name=Banque Icon=siiimple-banque \
+    "Exec=\"$dossier/bin/siiimple-banque\" ouvrir" >"$applis/siiimple-banque.desktop"
+  # Un lanceur par banque : chacune a sa fenêtre, à son nom, dans le dock.
+  rm -f "$applis"/siiimple-banque-*.desktop
+  while IFS=$'\t' read -r id nom url; do
+    omarchy-webapp-install "siiimple-banque-$id" "$url" siiimple-banque >/dev/null
+    nom=$(sed 's/[\\&|]/\\&/g' <<<"$nom")
+    sed -i "s|^Name=.*|Name=$nom|; s|^Comment=.*|Comment=$nom|" "$applis/siiimple-banque-$id.desktop"
+  done < <(liste | jq -r '.[] | [.id, .nom, .url] | @tsv')
+}
+
+afficher() { exec quickshell ipc -p "$dossier/accueil" call banque "$1"; }
+
 case ${1:-} in
-  demander) exec quickshell ipc -p "$dossier/accueil" call banque demander ;;
-  choisir)
-    # Seules les adresses vérifiées de la liste sont acceptées.
-    url=$(jq -er --arg id "${2:?banque manquante}" '.[] | select(.id == $id) | .url' "$dossier/accueil/banques.json")
-    if grep -q '^BANQUE_URL=' "$reglages"; then
-      sed -i "s|^BANQUE_URL=.*|BANQUE_URL=\"$url\"|" "$reglages"
-    else
-      printf 'BANQUE_URL="%s"\n' "$url" >>"$reglages"
-    fi
-    ecrire_lanceur
+  ouvrir)
+    case $(liste | jq length) in
+      0) afficher demander ;;
+      1) exec "$dossier/bin/siiimple-ouvrir" "siiimple-banque-$(liste | jq -r '.[0].id')" ;;
+      *) afficher mesBanques ;;
+    esac
     ;;
-  lanceur) ecrire_lanceur ;;
-  a-demander) [[ -z $(adresse) && ! -e $dossier/banque-demandee ]] ;;
-  *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  gerer) afficher mesBanques ;;
+  ajouter)
+    # Seules les banques de la liste vérifiée sont acceptées.
+    jq -e --arg id "${2:?banque manquante}" 'any(.[]; .id == $id)' "$dossier/accueil/banques.json" >/dev/null
+    [[ " $BANQUES " == *" $2 "* ]] || BANQUES="${BANQUES:+$BANQUES }$2"
+    regler BANQUES "$BANQUES"
+    ecrire_lanceurs
+    ;;
+  retirer)
+    if [[ ${2:?banque manquante} == autre ]]; then
+      BANQUE_URL=""
+      regler BANQUE_URL ""
+    else
+      reste=()
+      for id in $BANQUES; do [[ $id == "$2" ]] || reste+=("$id"); done
+      BANQUES="${reste[*]}"
+      regler BANQUES "$BANQUES"
+    fi
+    ecrire_lanceurs
+    ;;
+  liste) liste ;;
+  lanceur) ecrire_lanceurs ;;
+  a-demander) [[ $(liste) == "[]" && ! -e $dossier/banque-demandee ]] ;;
+  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

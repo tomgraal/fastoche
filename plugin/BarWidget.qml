@@ -70,7 +70,7 @@ BarWidget {
           { icone: "󰀻", texte: "Toutes les applications", commande: "omarchy-shell omarchy.dock apps" },
           { icone: "󰍉", texte: "Voir plus gros", commande: "omarchy-hyprland-monitor-scaling up" },
           { icone: "󰍊", texte: "Voir plus petit", commande: "omarchy-hyprland-monitor-scaling down" },
-          { icone: "󰁰", texte: "Changer de banque", commande: root.dossier + "/bin/siiimple-banque demander" },
+          { icone: "󰁰", texte: "Mes banques", commande: root.dossier + "/bin/siiimple-banque gerer" },
           { icone: "󰋖", texte: "J'ai besoin d'aide", commande: "" },
           { icone: "󰒲", texte: "Mettre en veille", commande: "systemctl suspend" },
           { icone: "󰜉", texte: "Redémarrer", commande: "omarchy-system reboot" },
