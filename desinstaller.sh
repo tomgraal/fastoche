@@ -1,6 +1,6 @@
 #!/bin/bash
 # Retire siiimple et remet le bureau tel qu'il était avant installer.sh.
-# Les paquets ajoutés (Shotwell) et la langue restent en place.
+# Les paquets ajoutés (Shotwell, Nautilus…) et la langue restent en place.
 set -euo pipefail
 
 ici=$(cd "$(dirname "$0")" && pwd)
@@ -37,6 +37,7 @@ for dossier in "${REGLES_NAVIGATEUR[@]}"; do
 done
 
 mv "$CONFIG" "$archive/siiimple"
+[[ ! -d $FONDS ]] || mv "$FONDS" "$archive/fonds"
 mv "$AVANT" "$archive/sauvegarde-restauree"
 if dans_la_session; then hyprctl reload >/dev/null; fi
 

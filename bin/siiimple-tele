@@ -1,0 +1,60 @@
+#!/bin/bash
+# L'ordinateur branché à une télévision (ou un vidéoprojecteur).
+#
+#   siiimple-tele etat      « absente », « pareil », « tele » ou « separes »
+#   siiimple-tele pareil    la même image sur les deux
+#   siiimple-tele tele      l'image seulement sur la télévision
+#   siiimple-tele nouveau   réussit si un écran vient d'être branché
+set -euo pipefail
+
+bascule=$HOME/.local/state/omarchy/toggles/hypr/internal-monitor-mirror.lua
+ecrans=$(hyprctl monitors all -j | jq '[.[] | select(.name != "FALLBACK")]')
+# L'écran de l'ordinateur : celui du portable, ou le premier branché.
+principal=$(jq -r '(map(select(.name | test("^(eDP|LVDS|DSI)-"))) + sort_by(.id))[0].name // ""' <<<"$ecrans")
+mapfile -t autres < <(jq -r --arg p "$principal" '.[] | select(.name != $p).name' <<<"$ecrans")
+
+etat() {
+  if ((${#autres[@]} == 0)); then echo absente
+  elif jq -e --arg p "$principal" 'any(.[]; .name == $p and .disabled)' <<<"$ecrans" >/dev/null; then echo tele
+  elif jq -e 'any(.[]; .mirrorOf != "none")' <<<"$ecrans" >/dev/null; then echo pareil
+  else echo separes; fi
+}
+
+case ${1:-} in
+  etat) etat ;;
+  pareil)
+    ((${#autres[@]})) || exit 3
+    omarchy-hyprland-monitor-internal on
+    if [[ $principal =~ ^(eDP|LVDS|DSI)- ]]; then
+      # Au retour de l'écran du portable, Hyprland met un instant à le compter.
+      omarchy-hyprland-monitor-internal-mirror on
+    else
+      mkdir -p "$(dirname "$bascule")"
+      for ecran in "${autres[@]}"; do
+        [[ $ecran$principal =~ ^[A-Za-z0-9._-]+$ ]] || exit 1
+        printf 'hl.monitor({ output = "%s", mode = "preferred", position = "auto", scale = 1, mirror = "%s" })\n' "$ecran" "$principal"
+      done >"$bascule"
+      omarchy-restart-hyprctl
+    fi
+    ;;
+  tele)
+    ((${#autres[@]})) || exit 3
+    omarchy-hyprland-monitor-internal-mirror off
+    sleep 1
+    omarchy-hyprland-monitor-internal off
+    ;;
+  nouveau)
+    memoire=$XDG_RUNTIME_DIR/siiimple-ecrans
+    premiere=true connus=""
+    [[ ! -f $memoire ]] || { premiere=false; connus=$(<"$memoire"); }
+    # Un écran en copie n'est pas retenu : Hyprland peut taire son débranchement,
+    # et la question doit revenir la fois suivante.
+    if [[ $(etat) == pareil ]]; then : >"$memoire"; else printf '%s\n' "${autres[@]}" >"$memoire"; fi
+    # À l'ouverture de session, on note sans rien demander.
+    ! $premiere || exit 1
+    [[ $(etat) == separes ]] || exit 1
+    for ecran in "${autres[@]}"; do grep -qxF "$ecran" <<<"$connus" || exit 0; done
+    exit 1
+    ;;
+  *) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

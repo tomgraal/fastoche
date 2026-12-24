@@ -9,6 +9,7 @@ PLUGIN=$HOME/.config/omarchy/plugins/siiimple.menu
 THEME=$HOME/.config/omarchy/themes/siiimple
 APPLIS=$HOME/.local/share/applications
 ICONES=$HOME/.local/share/icons/hicolor/scalable/apps
+FONDS=$HOME/.config/omarchy/backgrounds/siiimple
 THEME_ACTUEL=$HOME/.local/state/omarchy/current/theme.name
 REGLES_NAVIGATEUR=(/etc/opt/chrome/policies/managed /etc/chromium/policies/managed)
 

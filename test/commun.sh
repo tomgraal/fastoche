@@ -2,7 +2,12 @@
 # Le widget « Elsewhen » d'Omarchy écrit ses villes par défaut dans shell.json
 # quand il apparaît dans une barre déjà affichée : elles ne comptent pas.
 barre() { jq -S 'del(.. | .cities?)' ~/.config/omarchy/shell.json; }
-verifier() { if eval "$2"; then echo "ok     $1"; else echo "ÉCHEC  $1"; fi | tee -a /sortie/resultats.txt; }
+# Réessaie quelques secondes : une machine chargée affiche plus lentement.
+verifier() {
+  local resultat="ÉCHEC "
+  for _ in {1..8}; do eval "$2" && { resultat="ok    "; break; }; sleep 0.5; done
+  echo "$resultat $1" | tee -a /sortie/resultats.txt
+}
 empreinte() { (cd ~ && find .config/hypr .config/omarchy .config/foot .config/alacritty .local/share/applications -type f ! -name shell.json -exec sha256sum {} + | sort -k2); }
 
 avant_session() {

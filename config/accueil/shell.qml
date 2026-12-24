@@ -10,9 +10,17 @@ ShellRoot {
 
   property var applis: []
   property date maintenant: new Date()
+  // Refermé pour voir le fond d'écran, l'accueil revient par le bouton « Accueil ».
+  property bool ouvert: true
+
+  IpcHandler {
+    target: "accueil"
+    function montrer(): void { racine.ouvert = true }
+  }
 
   ChoixBanque {}
   ChoixService {}
+  Reglages {}
 
   FileView {
     path: Quickshell.shellPath("applis.json")
@@ -35,6 +43,7 @@ ShellRoot {
       id: ecran
       required property var modelData
       screen: modelData
+      visible: racine.ouvert
       color: "transparent"
       WlrLayershell.namespace: "siiimple-accueil"
       WlrLayershell.layer: WlrLayer.Bottom
@@ -54,6 +63,30 @@ ShellRoot {
         height: contenu.height + 70 * ecran.u
         radius: 32 * ecran.u
         color: "#e6fafafc"
+
+        // Le même bouton rouge que sur les fenêtres.
+        Rectangle {
+          x: 24 * ecran.u
+          y: 24 * ecran.u
+          width: 34 * ecran.u
+          height: width
+          radius: width / 2
+          color: fermer.pressed ? "#d9473f" : "#ff6159"
+          Text {
+            anchors.centerIn: parent
+            text: "×"
+            font.family: "Adwaita Sans"
+            font.pixelSize: 24 * ecran.u
+            color: "#3a1512"
+          }
+          MouseArea {
+            id: fermer
+            anchors.fill: parent
+            anchors.margins: -8 * ecran.u
+            cursorShape: Qt.PointingHandCursor
+            onClicked: racine.ouvert = false
+          }
+        }
 
         Column {
           id: contenu

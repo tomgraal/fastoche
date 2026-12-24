@@ -55,7 +55,8 @@ done
 
 if $racine_ok; then
   etape "Paquets"
-  omarchy-pkg-add nautilus shotwell adwaita-fonts
+  # gvfs-gphoto2 et gvfs-afc : les photos des iPhone. ipp-usb : les imprimantes USB sans pilote.
+  omarchy-pkg-add nautilus shotwell adwaita-fonts gvfs-gphoto2 gvfs-afc ipp-usb system-config-printer
   if [[ $(omarchy-language) != fr ]]; then
     etape "Langue française"
     omarchy-language fr
@@ -97,14 +98,15 @@ accueil='[]'
 ajouter() {
   accueil=$(jq -c --arg id "$1" --arg nom "$2" --arg icone "siiimple-$3" '. + [$ARGS.named]' <<<"$accueil")
 }
-# renommer <identifiant> <nom> <icône> : une appli installée, sous un nom clair.
+# renommer <identifiant> <nom> <icône> [ailleurs] : une appli installée, sous un
+# nom clair. « ailleurs » : seulement dans « Toutes les applications ».
 renommer() {
   local source
   source=$(trouver_appli "$1") || { echo "  $2 : application $1 absente, bouton ignoré"; return 0; }
   sed -E "/^(Name|GenericName|Comment)(\[[^]]*\])?=/d; /^\[Desktop Entry\]/a Name=$2" "$source" |
     sed -E "s|^Icon=.*|Icon=siiimple-$3|" >"$APPLIS/.siiimple.tmp"
   mv "$APPLIS/.siiimple.tmp" "$APPLIS/$1.desktop"
-  ajouter "$1" "$2" "$3"
+  [[ ${4:-} == ailleurs ]] || ajouter "$1" "$2" "$3"
 }
 # site <identifiant> <nom> <icône> <adresse> : un site dans sa propre fenêtre,
 # trouvable dans « Toutes les applications ».
@@ -130,6 +132,9 @@ site siiimple-youtube "YouTube" youtube https://www.youtube.com/
 ajouter siiimple-youtube "YouTube" youtube
 renommer org.gnome.Shotwell "Photos" photos
 renommer org.gnome.Nautilus "Documents" documents
+renommer system-config-printer "Imprimantes" imprimante ailleurs
+printf '%s\n' '[Desktop Entry]' Type=Application "Name=Réglages" Icon=siiimple-reglages \
+  "Exec=quickshell ipc -p \"$CONFIG/accueil\" call reglages afficher reglages" >"$APPLIS/siiimple-reglages.desktop"
 printf '%s\n' "$accueil" >"$CONFIG/accueil/applis.json"
 
 # La grille « Toutes les applications » ne montre que le reste d'utile.
@@ -141,7 +146,7 @@ masquer_applis
 # Barre et dock -----------------------------------------------------------------------
 
 etape "Barre, dock et thème"
-jq --argjson accueil "$accueil" '.dock.pinned = ($accueil | map(.id))' \
+jq --argjson accueil "$accueil" '.dock.pinned = ($accueil | map(.id)) + ["siiimple-reglages"]' \
   "$ici/config/shell.json" >"$SHELL_JSON.tmp"
 mv "$SHELL_JSON.tmp" "$SHELL_JSON"
 
@@ -159,7 +164,11 @@ dofile(os.getenv("HOME") .. "/.config/siiimple/apres.lua")
 FIN
 
 omarchy-display-text-size "$TEXTE" >/dev/null
+# Remettre le même thème ferait passer Omarchy au fond d'écran suivant.
+fond=""
+[[ $(cat "$THEME_ACTUEL" 2>/dev/null) != siiimple ]] || fond=$(readlink "${THEME_ACTUEL%/*}/background" || true)
 omarchy-theme-set siiimple
+[[ ! -f $fond ]] || omarchy-theme-bg-set "$fond"
 rm -f "$HOME/.local/state/omarchy/toggles/hypr/bar-glassy.lua"
 
 if dans_la_session; then

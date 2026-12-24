@@ -1,0 +1,31 @@
+#!/bin/bash
+# Le fond d'écran.
+#
+#   siiimple-fond liste            ceux de siiimple puis les photos récentes, en JSON
+#   siiimple-fond mettre <image>   en fait le fond d'écran
+set -euo pipefail
+
+actuel=$HOME/.local/state/omarchy/current
+personnels=$HOME/.config/omarchy/backgrounds/siiimple
+
+case ${1:-} in
+  liste)
+    {
+      find -L "$actuel/theme/backgrounds" -maxdepth 1 -type f | sort
+      find "$(xdg-user-dir PICTURES)" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
+        -size +40k -not -path '*/.*' -printf '%T@\t%p\n' 2>/dev/null | sort -rn | cut -f2- | sed -n '1,60p'
+    } | jq -Rc --arg fond "$(readlink "$actuel/background")" '{ chemin: ., choisi: (. == $fond) }' | jq -sc .
+    ;;
+  mettre)
+    image=$(realpath -s "${2:?image manquante}")
+    if [[ $image != "$actuel"/theme/* ]]; then
+      # Une copie, redressée : déplacer ou effacer la photo ne vide pas le bureau.
+      mkdir -p "$personnels"
+      copie=$personnels/photo-$(md5sum <"$image" | cut -c1-12).jpg
+      [[ -f $copie ]] || { magick "${image}[0]" -auto-orient -resize '3840x3840>' -quality 90 "$copie.tmp.jpg"; mv "$copie.tmp.jpg" "$copie"; }
+      image=$copie
+    fi
+    omarchy-theme-bg-set "$image"
+    ;;
+  *) sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

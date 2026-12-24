@@ -68,6 +68,7 @@ BarWidget {
       Repeater {
         model: [
           { icone: "󰀻", texte: "Toutes les applications", commande: "omarchy-shell omarchy.dock apps" },
+          { icone: "󰒓", texte: "Réglages", commande: "quickshell ipc -p " + root.dossier + "/accueil call reglages afficher reglages" },
           { icone: "󰍉", texte: "Voir plus gros", commande: "omarchy-hyprland-monitor-scaling up" },
           { icone: "󰍊", texte: "Voir plus petit", commande: "omarchy-hyprland-monitor-scaling down" },
           { icone: "󰋖", texte: "J'ai besoin d'aide", commande: "" },

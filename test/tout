@@ -1,9 +1,11 @@
 #!/bin/bash
-# Lance les scénarios (tous, ou ceux nommés) en même temps, chacun dans son bac à sable.
+# Lance les scénarios (tous, ou ceux nommés), chacun dans son bac à sable, cinq à
+# la fois : au-delà, la machine ralentit et fausse les vérifications.
 cd "$(dirname "$0")" || exit 1
-scenarios=("$@"); ((${#scenarios[@]})) || scenarios=(usage applis retrait clics banque sites services)
+scenarios=("$@"); ((${#scenarios[@]})) || scenarios=(services banque reglages tele sites clics retrait applis usage)
 rm -rf sortie
 for s in "${scenarios[@]}"; do
+  while (($(jobs -rp | wc -l) >= 5)); do wait -n; done
   mkdir -p sortie/$s
   # Ceux-ci ouvrent les vrais sites.
   [[ $s == banque || $s == sites || $s == services ]] && reseau=1 || reseau=

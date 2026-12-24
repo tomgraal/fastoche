@@ -1,0 +1,20 @@
+#!/bin/bash
+# Ouvre dans Documents le téléphone branché par câble (Android ou iPhone).
+# Code de sortie : 3 si aucun téléphone n'est vu, 4 s'il est encore verrouillé.
+export LC_ALL=C
+adresses=$(gio mount -li | sed -nE 's/.*(activation_root=|default_location=|-> )((mtp|gphoto2|afc):\/\/[^ ]+).*/\2/p' | sort -u)
+[[ -n $adresses ]] || exit 3
+# afc en dernier : sur un iPhone, c'est gphoto2 qui mène droit aux photos.
+for sorte in mtp gphoto2 afc; do
+  while read -r adresse; do
+    [[ $adresse == "$sorte"://* ]] || continue
+    timeout 20 gio mount "$adresse" >/dev/null 2>&1 </dev/null
+    # Verrouillé, un téléphone se laisse voir, mais vide.
+    if [[ -n $(timeout 10 gio list "$adresse" 2>/dev/null) ]]; then
+      unset LC_ALL
+      setsid uwsm-app -- nautilus --new-window "$adresse" >/dev/null 2>&1 &
+      exit 0
+    fi
+  done <<<"$adresses"
+done
+exit 4
