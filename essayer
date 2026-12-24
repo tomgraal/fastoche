@@ -1,0 +1,33 @@
+#!/bin/bash
+# Ouvre le bureau de siiimple dans une fenêtre, sans rien installer. Tout ce qui
+# s'y passe est oublié à la fermeture. « Éteindre » et « Redémarrer » n'y ont
+# aucun effet. Il n'y a ni son ni Wi-Fi à l'intérieur, mais Internet marche.
+set -euo pipefail
+ici=$(cd "$(dirname "$0")" && pwd)
+
+# Nautilus et Shotwell, s'ils manquent, sont extraits dans un dossier à part.
+if ! pacman -Q nautilus shotwell >/dev/null 2>&1; then
+  export PAQUETS_RACINE=${XDG_CACHE_HOME:-$HOME/.cache}/siiimple/paquets
+  if [[ ! -f $PAQUETS_RACINE/.complet ]]; then
+    echo "Premier essai : téléchargement de Nautilus et Shotwell (rien n'est installé)…"
+    tmp=$(mktemp -d); trap 'rm -rf -- "$tmp"' EXIT
+    mkdir -p "$PAQUETS_RACINE"
+    while read -r url; do
+      f=$tmp/${url##*/}
+      if [[ $url == file://* ]]; then
+        # Déjà dans le cache de pacman, qui l'a vérifié.
+        f=${url#file://}
+      else
+        curl -sfL -o "$f" "$url"; curl -sfL -o "$f.sig" "$url.sig"
+        gpgv --keyring /etc/pacman.d/gnupg/pubring.gpg "$f.sig" "$f" 2>/dev/null ||
+          { echo "Signature refusée : ${f##*/}" >&2; exit 1; }
+      fi
+      bsdtar -xf "$f" -C "$PAQUETS_RACINE"
+    done < <(pacman -Sp nautilus shotwell --print-format '%l')
+    touch "$PAQUETS_RACINE/.complet"
+  fi
+fi
+
+echo "Le bureau s'ouvre dans quelques secondes. Fermez sa fenêtre pour arrêter."
+ESSAI=1 "$ici/test/bac-a-sable" "$ici/test/essai.sh" "${XDG_CACHE_HOME:-$HOME/.cache}/siiimple/essai" >/dev/null 2>&1 || true
+echo "Terminé, tout est oublié."

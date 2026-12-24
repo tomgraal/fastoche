@@ -14,10 +14,21 @@ sortie=$(realpath -m "${2:-$projet/test/sortie}")
 mkdir -p "$sortie"
 maison=$(mktemp -d /tmp/siiimple-maison.XXXXXX)
 trap 'rm -rf -- "$maison"' EXIT
+# ESSAI=1 (voir ./essayer) : dans une fenêtre de la session en cours, avec
+# Internet. Seule la connexion à l'affichage entre dans le bac.
+isole=(--unshare-net)
+affichage=()
+if [[ -n ${ESSAI:-} ]]; then
+  isole=()
+  affichage=(--setenv ESSAI 1
+    --ro-bind "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" /run/user/1000/affichage-hote
+    --ro-bind-try /run/systemd/resolve /run/systemd/resolve)
+fi
+
 # sway sert d'écran invisible à Hyprland. S'il n'est pas installé, SWAY_RACINE
 # désigne un dossier où son paquet a été extrait.
 sway=()
-if ! command -v sway >/dev/null; then
+if [[ -z ${ESSAI:-} ]] && ! command -v sway >/dev/null; then
   : "${SWAY_RACINE:?sway est absent : « omarchy pkg add sway », ou SWAY_RACINE=<paquet extrait>}"
   sway=(--ro-bind "$(realpath "$SWAY_RACINE")" /sway)
 fi
@@ -48,8 +59,8 @@ bwrap \
   --bind "$maison" /home/parent \
   --ro-bind "$projet" /projet --ro-bind "$script" /script --bind "$sortie" /sortie \
   "${sway[@]}" \
-  --unshare-pid --unshare-net --unshare-ipc --die-with-parent --new-session \
-  --clearenv \
+  --unshare-pid "${isole[@]}" --unshare-ipc --die-with-parent --new-session \
+  --clearenv "${affichage[@]}" \
   --setenv HOME /home/parent --setenv USER parent --setenv LANG fr_FR.UTF-8 --setenv TERM xterm \
   --setenv XDG_RUNTIME_DIR /run/user/1000 --setenv XDG_CURRENT_DESKTOP Hyprland \
   --setenv OMARCHY_PATH /usr/share/omarchy \

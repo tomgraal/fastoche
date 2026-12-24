@@ -17,6 +17,11 @@ sur un Mac.
 - **Navigateur** : bloqueur de publicités (uBlock Origin Lite) installé d'office, demandes de notifications des sites refusées, autres extensions interdites. Chrome affiche alors « Géré par votre organisation » : c'est normal.
 - **Verrouillage** au bout de 30 minutes, sans économiseur d'écran.
 
+## Essayer d'abord
+
+Sur un ordinateur Omarchy, `./essayer` ouvre ce bureau dans une fenêtre, sans rien
+installer. Tout est oublié quand on ferme la fenêtre.
+
 ## Installer sur leur ordinateur
 
 Il faut Omarchy 4.6 ou plus récent, installé en français, avec leur compte ouvert.

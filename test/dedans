@@ -7,6 +7,10 @@ rm -f /sortie/*.log
 source /script
 declare -F avant_session >/dev/null && avant_session
 
+if [[ -n ${ESSAI:-} ]]; then
+  hote=affichage-hote
+else
+  hote=wayland-1
 # Écran invisible : un sway sans affichage, dans lequel Hyprland s'ouvre en plein écran.
 cat >/tmp/sway.conf <<FIN
 output HEADLESS-1 mode ${ECRAN}@60Hz
@@ -17,15 +21,17 @@ sway=sway
 LD_PRELOAD=$HOME/.cale-xdg.so WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 "$sway" -c /tmp/sway.conf >/sortie/sway.log 2>&1 &
 unset LD_LIBRARY_PATH
 for _ in {1..40}; do [[ -S $XDG_RUNTIME_DIR/wayland-1 ]] && break; sleep 0.25; done
+fi
 
-WAYLAND_DEBUG=${TRACE:-} WAYLAND_DISPLAY=wayland-1 Hyprland >/sortie/hyprland.log 2>&1 &
+WAYLAND_DEBUG=${TRACE:-} WAYLAND_DISPLAY=$hote Hyprland >/sortie/hyprland.log 2>&1 &
+hyprland=$!
 for _ in {1..60}; do
   sig=$(ls "$XDG_RUNTIME_DIR/hypr" 2>/dev/null | head -1)
   [[ -n $sig ]] && HYPRLAND_INSTANCE_SIGNATURE=$sig hyprctl monitors 2>/dev/null | grep -q Monitor && break
   sleep 0.5
 done
 export HYPRLAND_INSTANCE_SIGNATURE=$sig
-export WAYLAND_DISPLAY=$(cd "$XDG_RUNTIME_DIR" && ls -d wayland-? | grep -v wayland-1 | head -1)
+export WAYLAND_DISPLAY=$(cd "$XDG_RUNTIME_DIR" && ls -d wayland-? | grep -vx "$hote" | head -1)
 # Prêt quand la barre et le fond sont là, pas après un délai fixe.
 for _ in {1..80}; do
   hyprctl layers 2>/dev/null | grep -q omarchy-bar && break
