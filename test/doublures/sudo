@@ -1,0 +1,3 @@
+#!/bin/bash
+# Neutralisé dans le bac à sable.
+echo "sudo $*" >>/sortie/appels.log

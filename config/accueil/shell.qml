@@ -1,0 +1,139 @@
+// L'écran d'accueil : de grands boutons avec leur nom, posés sur le fond
+// d'écran, derrière les fenêtres. Programme indépendant du shell d'Omarchy.
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+
+ShellRoot {
+  id: racine
+
+  property var applis: []
+  property date maintenant: new Date()
+
+  FileView {
+    path: Quickshell.shellPath("applis.json")
+    watchChanges: true
+    onFileChanged: reload()
+    onLoaded: racine.applis = JSON.parse(text())
+  }
+
+  Timer {
+    interval: 20000
+    running: true
+    repeat: true
+    onTriggered: racine.maintenant = new Date()
+  }
+
+  Variants {
+    model: Quickshell.screens
+
+    PanelWindow {
+      id: ecran
+      required property var modelData
+      screen: modelData
+      color: "transparent"
+      WlrLayershell.namespace: "siiimple-accueil"
+      WlrLayershell.layer: WlrLayer.Bottom
+      WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+      exclusionMode: ExclusionMode.Normal
+      exclusiveZone: 0
+      anchors { top: true; bottom: true; left: true; right: true }
+
+      // Tout suit la hauteur de l'écran, du petit portable au grand moniteur.
+      readonly property real u: Math.max(0.6, Math.min(height / 900, width / 1300))
+      readonly property int colonnes: Math.min(4, Math.max(1, racine.applis.length))
+
+      Rectangle {
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: -30 * ecran.u
+        width: contenu.width + 90 * ecran.u
+        height: contenu.height + 70 * ecran.u
+        radius: 32 * ecran.u
+        color: "#e6fafafc"
+
+        Column {
+          id: contenu
+          anchors.centerIn: parent
+          spacing: 30 * ecran.u
+
+          Column {
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: 4 * ecran.u
+            Text {
+              anchors.horizontalCenter: parent.horizontalCenter
+              text: racine.maintenant.getHours() >= 18 || racine.maintenant.getHours() < 5 ? "Bonsoir" : "Bonjour"
+              font.family: "Adwaita Sans"
+              font.pixelSize: 40 * ecran.u
+              font.weight: Font.DemiBold
+              color: "#1d1d1f"
+            }
+            Text {
+              anchors.horizontalCenter: parent.horizontalCenter
+              text: "Nous sommes le " + racine.maintenant.toLocaleDateString(Qt.locale("fr_FR"), "dddd d MMMM yyyy")
+              font.family: "Adwaita Sans"
+              font.pixelSize: 21 * ecran.u
+              color: "#4a4a4e"
+            }
+          }
+
+          Grid {
+            anchors.horizontalCenter: parent.horizontalCenter
+            columns: ecran.colonnes
+            spacing: 14 * ecran.u
+
+            Repeater {
+              model: racine.applis
+
+              Rectangle {
+                id: bouton
+                required property var modelData
+                width: 176 * ecran.u
+                height: 168 * ecran.u
+                radius: 22 * ecran.u
+                color: zone.pressed ? "#cfe2fb" : zone.containsMouse ? "#e3eefc" : "transparent"
+
+                Column {
+                  anchors.centerIn: parent
+                  spacing: 10 * ecran.u
+                  Image {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 96 * ecran.u
+                    height: width
+                    sourceSize: Qt.size(256, 256)
+                    source: Quickshell.shellPath("../icones/" + bouton.modelData.icone + ".svg")
+                    opacity: attente.running ? 0.45 : 1
+                  }
+                  Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: attente.running ? "Ça s'ouvre…" : bouton.modelData.nom
+                    textFormat: Text.PlainText
+                    font.family: "Adwaita Sans"
+                    font.pixelSize: 22 * ecran.u
+                    font.weight: Font.Medium
+                    color: "#1d1d1f"
+                  }
+                }
+
+                // Un double-clic, réflexe courant, n'ouvre pas deux fenêtres.
+                Timer { id: attente; interval: 4000 }
+
+                MouseArea {
+                  id: zone
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  cursorShape: Qt.PointingHandCursor
+                  onClicked: {
+                    if (attente.running) return
+                    attente.start()
+                    Quickshell.execDetached([Quickshell.shellPath("../bin/siiimple-ouvrir"), bouton.modelData.id])
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

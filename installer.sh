@@ -1,0 +1,162 @@
+#!/bin/bash
+# Installe siiimple pour l'utilisateur courant, sur un Omarchy 4.6 ou plus récent.
+#
+#   ./installer.sh              tout installer (demande le mot de passe pour les paquets)
+#   ./installer.sh --sans-root  sans paquets, langue ni règles du navigateur
+#
+# Tout fichier modifié est d'abord mis de côté : ./desinstaller.sh remet le
+# bureau d'avant. Peut être relancé sans risque, par exemple après un changement
+# de réglage ou une mise à jour du dépôt.
+set -euo pipefail
+
+ici=$(cd "$(dirname "$0")" && pwd)
+source "$ici/lib/commun.sh"
+
+racine_ok=true
+for option in "$@"; do
+  case $option in
+    --sans-root) racine_ok=false ;;
+    *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  esac
+done
+
+((EUID != 0)) || erreur "lancez ce script avec le compte de vos parents, pas en root."
+command -v omarchy-dock >/dev/null || erreur "Omarchy est introuvable, ou plus ancien que la version 4.6."
+[[ -f $HYPR ]] || erreur "$HYPR est introuvable."
+grep -q 'require("default.hypr.omarchy")' "$HYPR" ||
+  erreur "$HYPR ne charge pas les réglages d'Omarchy à l'endroit attendu."
+
+# Réglages --------------------------------------------------------------------
+
+mkdir -p "$CONFIG"
+if [[ ! -f $CONFIG/reglages.conf ]]; then
+  cp "$ici/reglages.exemple.conf" "$CONFIG/reglages.conf"
+  if [[ -t 0 ]]; then
+    demander() {
+      local reponse
+      read -rp "$2 " reponse
+      reponse=${reponse//[\"\\\$\`&|]/}
+      sed -i "s|^$1=.*|$1=\"$reponse\"|" "$CONFIG/reglages.conf"
+    }
+    echo "Quelques questions (Entrée pour passer) :"
+    demander BANQUE_URL "Adresse exacte du site de la banque ?"
+    demander COURRIER_URL "Adresse de leur messagerie ?"
+    demander AIDE_NOM "Prénom de la personne à appeler en cas de souci ?"
+    demander AIDE_TELEPHONE "Son numéro de téléphone ?"
+  fi
+fi
+BANQUE_URL="" COURRIER_URL="" AIDE_NOM="" AIDE_TELEPHONE="" TEXTE=15
+source "$CONFIG/reglages.conf"
+[[ $TEXTE =~ ^[0-9]+$ ]] && ((TEXTE >= 12 && TEXTE <= 20)) || erreur "TEXTE doit être un nombre entre 12 et 20."
+for url in "$BANQUE_URL" "$COURRIER_URL"; do
+  [[ -z $url || $url =~ ^https://[^[:space:]]+$ ]] || erreur "l'adresse « $url » doit commencer par https://"
+done
+
+# Paquets, langue et navigateur -------------------------------------------------
+
+if $racine_ok; then
+  etape "Paquets"
+  omarchy-pkg-add nautilus shotwell adwaita-fonts
+  if [[ $(omarchy-language) != fr ]]; then
+    etape "Langue française"
+    omarchy-language fr
+  fi
+  etape "Navigateur : anti-publicité, et plus de notifications de sites"
+  for dossier in "${REGLES_NAVIGATEUR[@]}"; do
+    sudo install -Dm644 "$ici/config/navigateur.json" "$dossier/siiimple.json"
+  done
+fi
+
+# Sauvegarde --------------------------------------------------------------------
+
+etape "Sauvegarde du bureau actuel"
+sauvegarder
+
+# Fichiers de siiimple ------------------------------------------------------------
+
+etape "Fichiers"
+rm -rf -- "$CONFIG/icones" "$CONFIG/accueil" "$CONFIG/bin"
+cp -r "$ici/config/icones" "$ici/config/accueil" "$ici/bin" "$CONFIG/"
+cp "$ici/config/avant.lua" "$CONFIG/"
+sed "s/@DOCK@/$((TEXTE * 51 / 12 + 8))/" "$ici/config/apres.lua" >"$CONFIG/apres.lua"
+jq -n --arg nom "$AIDE_NOM" --arg telephone "$AIDE_TELEPHONE" '$ARGS.named' >"$CONFIG/aide.json"
+
+rm -rf -- "$PLUGIN" "$THEME"
+mkdir -p "$(dirname "$PLUGIN")" "$(dirname "$THEME")"
+cp -r "$ici/plugin" "$PLUGIN"
+cp -r "$ici/theme" "$THEME"
+
+# Applications ----------------------------------------------------------------------
+
+mkdir -p "$APPLIS" "$ICONES"
+cp "$ici"/config/icones/*.svg "$ICONES/"
+gtk-update-icon-cache -qtf "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
+
+accueil='[]'
+# ajouter <identifiant> <nom> <icône> : sur l'écran d'accueil et dans le dock.
+ajouter() {
+  accueil=$(jq -c --arg id "$1" --arg nom "$2" --arg icone "siiimple-$3" '. + [$ARGS.named]' <<<"$accueil")
+}
+# renommer <identifiant> <nom> <icône> : une appli installée, sous un nom clair.
+renommer() {
+  local source
+  source=$(trouver_appli "$1") || { echo "  $2 : application $1 absente, bouton ignoré"; return 0; }
+  sed -E "/^(Name|GenericName|Comment)(\[[^]]*\])?=/d; /^\[Desktop Entry\]/a Name=$2" "$source" |
+    sed -E "s|^Icon=.*|Icon=siiimple-$3|" >"$APPLIS/.siiimple.tmp"
+  mv "$APPLIS/.siiimple.tmp" "$APPLIS/$1.desktop"
+  ajouter "$1" "$2" "$3"
+}
+# site <identifiant> <nom> <icône> <adresse> : un site dans sa propre fenêtre.
+site() {
+  omarchy-webapp-install "$1" "$4" "siiimple-$3" >/dev/null
+  sed -i "s/^Name=.*/Name=$2/; s/^Comment=.*/Comment=$2/" "$APPLIS/$1.desktop"
+  ajouter "$1" "$2" "$3"
+}
+
+renommer omarchy-browser "Internet" internet
+[[ -z $COURRIER_URL ]] || site siiimple-courrier "Courrier" courrier "$COURRIER_URL"
+[[ -z $BANQUE_URL ]] || site siiimple-banque "Banque" banque "$BANQUE_URL"
+site siiimple-impots "Impôts" impots https://www.impots.gouv.fr/accueil
+site siiimple-facebook "Facebook" facebook https://www.facebook.com/
+site siiimple-youtube "YouTube" youtube https://www.youtube.com/
+renommer org.gnome.Shotwell "Photos" photos
+renommer org.gnome.Nautilus "Documents" documents
+printf '%s\n' "$accueil" >"$CONFIG/accueil/applis.json"
+
+# La grille « Toutes les applications » ne montre que le reste d'utile.
+masquer_applis
+
+# Un dossier ouvert depuis une autre application s'ouvre aussi dans Documents.
+[[ ! -f $APPLIS/org.gnome.Nautilus.desktop ]] || xdg-mime default org.gnome.Nautilus.desktop inode/directory
+
+# Barre et dock -----------------------------------------------------------------------
+
+etape "Barre, dock et thème"
+jq --argjson accueil "$accueil" '.dock.pinned = ($accueil | map(.id))' \
+  "$ici/config/shell.json" >"$SHELL_JSON.tmp"
+mv "$SHELL_JSON.tmp" "$SHELL_JSON"
+
+# Hyprland : deux lignes balisées dans le fichier existant.
+retirer_blocs
+sed -i '/require("default.hypr.omarchy")/{
+i -- siiimple-debut
+i dofile(os.getenv("HOME") .. "/.config/siiimple/avant.lua")
+i -- siiimple-fin
+}' "$HYPR"
+cat >>"$HYPR" <<'FIN'
+-- siiimple-debut
+dofile(os.getenv("HOME") .. "/.config/siiimple/apres.lua")
+-- siiimple-fin
+FIN
+
+omarchy-display-text-size "$TEXTE" >/dev/null
+omarchy-theme-set siiimple
+rm -f "$HOME/.local/state/omarchy/toggles/hypr/bar-glassy.lua"
+
+if dans_la_session; then
+  hyprctl reload >/dev/null
+  problemes=$(hyprctl configerrors | sed '/^no errors$/d; /^[[:space:]]*$/d')
+  [[ -z $problemes ]] || printf 'Hyprland signale :\n%s\n' "$problemes" >&2
+fi
+
+etape "C'est prêt. Redémarrez l'ordinateur pour tout voir en place."

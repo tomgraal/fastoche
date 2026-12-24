@@ -1,0 +1,7 @@
+#!/bin/bash
+# Pas de journal systemd dans le bac à sable : la sortie va dans un fichier.
+nom=programme
+while [[ ${1:-} == -* ]]; do
+  case $1 in -t) nom=$2; shift 2 ;; --) shift; break ;; *) shift ;; esac
+done
+exec "$@" >>"/sortie/$nom.log" 2>&1

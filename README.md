@@ -1,0 +1,65 @@
+# siiimple
+
+Un Omarchy pour des personnes qui ne connaissent pas l'informatique : un écran
+d'accueil avec de gros boutons, un dock, et des fenêtres qui se comportent comme
+sur un Mac.
+
+![L'écran d'accueil](docs/accueil.png)
+
+![Une fenêtre](docs/fenetre.png)
+
+## Ce qui change
+
+- **Écran d'accueil** : Internet, Courrier, Banque, Impôts, Facebook, YouTube, Photos, Documents, chacun avec son nom. Recliquer sur une appli ouverte la ramène, sans en ouvrir une seconde.
+- **Fenêtres** : elles s'ouvrent en grand, avec trois boutons à gauche (× fermer, − ranger dans le dock, + agrandir ou réduire). Le dock reste toujours visible.
+- **Barre du haut** : `Accueil` range tout ; `Menu` permet de voir plus gros, d'afficher qui appeler, d'éteindre. À droite, le son, le Wi-Fi et la batterie.
+- **Clavier** : aucun raccourci caché. Restent le volume, la luminosité, Alt+Tab, Alt+F4, Impr. écran, et Super+C/V/X/A.
+- **Navigateur** : bloqueur de publicités (uBlock Origin Lite) installé d'office, demandes de notifications des sites refusées, autres extensions interdites. Chrome affiche alors « Géré par votre organisation » : c'est normal.
+- **Verrouillage** au bout de 30 minutes, sans économiseur d'écran.
+
+## Installer sur leur ordinateur
+
+Il faut Omarchy 4.6 ou plus récent, installé en français, avec leur compte ouvert.
+
+```bash
+gh auth login        # seulement si le dépôt est privé
+gh repo clone tomgraal/siiimple
+cd siiimple
+./installer.sh
+```
+
+L'installation demande l'adresse de la banque et qui appeler. Copiez l'adresse
+depuis un courrier de la banque plutôt que depuis un moteur de recherche. Ces
+réponses restent dans `~/.config/siiimple/reglages.conf`, jamais dans le dépôt ;
+pour en changer, modifiez ce fichier et relancez `./installer.sh`.
+
+Pour revenir au bureau d'avant : `./desinstaller.sh`.
+
+## Dépanner
+
+- `Super+Ctrl+Alt+T` ouvre un terminal, `Super+Ctrl+Alt+M` le menu Omarchy.
+- **À distance** : `omarchy install service tailscale` puis `omarchy install service sunshine` sur leur ordinateur, et Moonlight sur le vôtre. RustDesk ne peut pas contrôler la souris sous Hyprland.
+- **Mises à jour** : leur bureau ne les propose pas. Faites-les vous-même de temps en temps avec `omarchy update`, puis vérifiez que tout s'ouvre.
+
+## Tester sans rien installer
+
+`test/tout` lance un Omarchy neuf, sans écran, dans un bac à sable : système en
+lecture seule, dossier personnel jetable, ni réseau ni accès à la session en
+cours. Il installe siiimple, clique partout, le retire, et vérifie que le bureau
+d'avant revient à l'identique. Les captures arrivent dans `test/sortie/`.
+
+Il faut `sway`, `nautilus` et `shotwell`, installés ou simplement extraits :
+`SWAY_RACINE` et `PAQUETS_RACINE` désignent alors leurs dossiers.
+
+Ce bac ne couvre ni les paquets, ni la langue, ni les règles du navigateur, qui
+demandent les droits d'administration.
+
+## Crédits
+
+Les fonds d'écran viennent de [Wallhaven](https://wallhaven.cc) (9mxqjk, 8x8ppy,
+4375dd, ly8e5l) et appartiennent à leurs auteurs : à remplacer avant de rendre le
+dépôt public. `test/wlr-virtual-pointer-unstable-v1.xml` vient de wlr-protocols.
+
+## Note
+
+Ce projet a été développé avec l'aide d'un agent IA (LLM).

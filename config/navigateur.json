@@ -1,0 +1,10 @@
+{
+  "DefaultNotificationsSetting": 2,
+  "SafeBrowsingProtectionLevel": 1,
+  "DefaultBrowserSettingEnabled": false,
+  "PromotionsEnabled": false,
+  "BackgroundModeEnabled": false,
+  "ShowHomeButton": true,
+  "ExtensionInstallBlocklist": ["*"],
+  "ExtensionInstallForcelist": ["ddkjiahejlhfcafbddmgiahcphecmpfh;https://clients2.google.com/service/update2/crx"]
+}

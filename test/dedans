@@ -1,0 +1,42 @@
+#!/bin/bash
+# Exécuté dans le bac à sable par test/bac-a-sable.
+export AVANT=${AVANT:-/script}
+mkdir -p ~/.config ~/.local/state/omarchy
+rm -f /sortie/*.log
+# Partie « avant » : une fonction avant_session peut préparer le dossier personnel.
+source /script
+declare -F avant_session >/dev/null && avant_session
+
+# Écran invisible : un sway sans affichage, dans lequel Hyprland s'ouvre en plein écran.
+cat >/tmp/sway.conf <<FIN
+output HEADLESS-1 mode ${ECRAN}@60Hz
+default_border none
+FIN
+sway=sway
+[[ -d /sway ]] && sway=/sway/usr/bin/sway && export LD_LIBRARY_PATH=/sway/usr/lib
+LD_PRELOAD=$HOME/.cale-xdg.so WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 "$sway" -c /tmp/sway.conf >/sortie/sway.log 2>&1 &
+unset LD_LIBRARY_PATH
+for _ in {1..40}; do [[ -S $XDG_RUNTIME_DIR/wayland-1 ]] && break; sleep 0.25; done
+
+WAYLAND_DEBUG=${TRACE:-} WAYLAND_DISPLAY=wayland-1 Hyprland >/sortie/hyprland.log 2>&1 &
+for _ in {1..60}; do
+  sig=$(ls "$XDG_RUNTIME_DIR/hypr" 2>/dev/null | head -1)
+  [[ -n $sig ]] && HYPRLAND_INSTANCE_SIGNATURE=$sig hyprctl monitors 2>/dev/null | grep -q Monitor && break
+  sleep 0.5
+done
+export HYPRLAND_INSTANCE_SIGNATURE=$sig
+export WAYLAND_DISPLAY=$(cd "$XDG_RUNTIME_DIR" && ls -d wayland-? | grep -v wayland-1 | head -1)
+# Prêt quand la barre et le fond sont là, pas après un délai fixe.
+for _ in {1..80}; do
+  hyprctl layers 2>/dev/null | grep -q omarchy-bar && break
+  sleep 0.25
+done
+sleep "${ATTENTE:-3}"
+# cliquer <x> <y> : un vrai clic de souris, en points d'une capture d'écran.
+mkfifo /tmp/souris
+~/.clic "${ECRAN%x*}" "${ECRAN#*x}" </tmp/souris &
+exec 9>/tmp/souris
+cliquer() { echo "$1 $2" >&9; sleep 0.8; }
+photo() { grim "/sortie/$1.png"; }
+pendant_session
+hyprctl dispatch 'hl.dsp.exit()' >/dev/null 2>&1

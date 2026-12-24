@@ -1,0 +1,3 @@
+#!/bin/bash
+# Neutralisé dans le bac à sable.
+echo "systemctl $*" >>/sortie/appels.log

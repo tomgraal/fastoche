@@ -1,0 +1,31 @@
+#!/bin/bash
+# Ouvre une application par son identifiant. Si elle est déjà ouverte, la
+# ramène devant au lieu d'en ouvrir une seconde.
+id=${1:?identifiant manquant}
+
+case $id in
+  omarchy-browser) classe='^(google-chrome|chromium|brave-browser|firefox)$' ;;
+  org.gnome.Shotwell) classe='^(org\.gnome\.Shotwell|shotwell)$' ;;
+  org.gnome.Nautilus) classe='^org\.gnome\.Nautilus$' ;;
+  *)
+    fichier=$HOME/.local/share/applications/$id.desktop
+    classe=$(sed -n 's/^StartupWMClass=//p' "$fichier" 2>/dev/null | head -1)
+    # Une appli web garde le même site, mais sa page change : seul l'hôte compte.
+    [[ $classe == chrome-*__* ]] && classe="${classe%%__*}__"
+    classe="^$(sed 's/[.]/\\./g' <<<"${classe:-$id}")"
+    ;;
+esac
+
+read -r adresse espace < <(hyprctl clients -j | jq -r --arg c "$classe" \
+  'first(.[] | select(.class | test($c))) | "\(.address) \(.workspace.name)"')
+
+if [[ -n $adresse ]]; then
+  if [[ $espace == special:* ]]; then
+    ici=$(hyprctl activeworkspace -j | jq -r .id)
+    hyprctl dispatch "hl.dsp.window.move({ workspace = \"$ici\", window = \"address:$adresse\" })" >/dev/null
+  fi
+  hyprctl dispatch "hl.dsp.focus({ window = \"address:$adresse\" })" >/dev/null
+  hyprctl dispatch "hl.dsp.window.bring_to_top()" >/dev/null
+else
+  exec uwsm-app -- gtk-launch "$id"
+fi

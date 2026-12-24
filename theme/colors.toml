@@ -1,0 +1,35 @@
+mode = "light"
+
+accent = "#0a66d8"
+selection = "#cfe2fb"
+muted = "#6e6e73"
+
+background = "#fafafc"
+dark_background = "#f0f0f3"
+darker_background = "#e4e4e9"
+lighter_background = "#e9e9ee"
+
+foreground = "#1d1d1f"
+dark_foreground = "#6e6e73"
+light_foreground = "#3a3a3d"
+bright_foreground = "#000000"
+
+red = "#c9252d"
+yellow = "#9a6700"
+orange = "#b8500a"
+green = "#1f7a35"
+cyan = "#0b7285"
+blue = "#0a66d8"
+magenta = "#a0359c"
+brown = "#7a5230"
+
+bright_red = "#d9363e"
+bright_yellow = "#a87400"
+bright_green = "#268a3e"
+bright_cyan = "#0f8299"
+bright_blue = "#2b7de9"
+bright_magenta = "#b348ae"
+
+# Des bordures grises et discrètes plutôt que la couleur d'accent.
+hyprland_active_border = "#b9b9c2"
+hyprland_inactive_border = "#d2d2d9"

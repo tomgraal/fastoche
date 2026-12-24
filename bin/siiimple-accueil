@@ -1,0 +1,4 @@
+#!/bin/bash
+# Range toutes les fenêtres dans le dock pour retrouver l'écran d'accueil.
+hyprctl clients -j | jq -r '.[] | select(.workspace.id >= 1) | .address' |
+  while read -r adresse; do omarchy-hyprland-window-minimize "$adresse"; done

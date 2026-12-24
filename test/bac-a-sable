@@ -1,0 +1,59 @@
+#!/bin/bash
+# Fait tourner un Omarchy neuf, sans écran, dans un bac à sable, et y exécute un script.
+#
+#   test/bac-a-sable <script> [dossier-de-sortie]
+#
+# Le vrai dossier personnel n'est pas visible à l'intérieur, le système est en
+# lecture seule, et le réseau comme D-Bus sont coupés : rien ne peut toucher
+# à la session de la personne qui lance le test.
+set -euo pipefail
+
+projet=$(cd "$(dirname "$0")/.." && pwd)
+script=$(realpath "$1")
+sortie=$(realpath -m "${2:-$projet/test/sortie}")
+mkdir -p "$sortie"
+maison=$(mktemp -d /tmp/siiimple-maison.XXXXXX)
+trap 'rm -rf -- "$maison"' EXIT
+# sway sert d'écran invisible à Hyprland. S'il n'est pas installé, SWAY_RACINE
+# désigne un dossier où son paquet a été extrait.
+sway=()
+if ! command -v sway >/dev/null; then
+  : "${SWAY_RACINE:?sway est absent : « omarchy pkg add sway », ou SWAY_RACINE=<paquet extrait>}"
+  sway=(--ro-bind "$(realpath "$SWAY_RACINE")" /sway)
+fi
+# PAQUETS_RACINE : un dossier de paquets extraits, vus comme installés dans le bac.
+usr=(--ro-bind /usr /usr)
+if [[ -n ${PAQUETS_RACINE:-} ]]; then
+  schemas=$maison/.schemas/share/glib-2.0/schemas
+  mkdir -p "$schemas"
+  cp /usr/share/glib-2.0/schemas/*.{xml,override} "$PAQUETS_RACINE"/usr/share/glib-2.0/schemas/*.xml "$schemas/" 2>/dev/null || true
+  glib-compile-schemas "$schemas" 2>/dev/null
+  usr=(--overlay-src /usr --overlay-src "$(realpath "$PAQUETS_RACINE")/usr" --overlay-src "$maison/.schemas" --ro-overlay /usr)
+fi
+cp -r /etc/skel/. "$maison/"
+cc -shared -fPIC -o "$maison/.cale-xdg.so" "$projet/test/cale-xdg.c"
+pointeur=$projet/test/wlr-virtual-pointer-unstable-v1.xml
+wayland-scanner client-header "$pointeur" "$maison/pointeur.h"
+wayland-scanner private-code "$pointeur" "$maison/pointeur.c"
+cc -I"$maison" -o "$maison/.clic" "$projet/test/clic.c" "$maison/pointeur.c" -lwayland-client
+rm "$maison/pointeur.h" "$maison/pointeur.c"
+
+bwrap \
+  "${usr[@]}" --symlink usr/bin /bin --symlink usr/bin /sbin \
+  --symlink usr/lib /lib --symlink usr/lib /lib64 \
+  --ro-bind /etc /etc --ro-bind /sys /sys --tmpfs /etc/chromium/policies/managed --ro-bind-try /var/cache/fontconfig /var/cache/fontconfig \
+  --ro-bind-try /opt /opt \
+  --proc /proc --dev /dev --dev-bind-try /dev/dri /dev/dri --tmpfs /dev/shm \
+  --tmpfs /tmp --tmpfs /run --dir /run/user/1000 --chmod 0700 /run/user/1000 \
+  --bind "$maison" /home/parent \
+  --ro-bind "$projet" /projet --ro-bind "$script" /script --bind "$sortie" /sortie \
+  "${sway[@]}" \
+  --unshare-pid --unshare-net --unshare-ipc --die-with-parent --new-session \
+  --clearenv \
+  --setenv HOME /home/parent --setenv USER parent --setenv LANG fr_FR.UTF-8 --setenv TERM xterm \
+  --setenv XDG_RUNTIME_DIR /run/user/1000 --setenv XDG_CURRENT_DESKTOP Hyprland \
+  --setenv OMARCHY_PATH /usr/share/omarchy \
+  --setenv PATH /projet/test/doublures:/usr/share/omarchy/bin:/usr/bin \
+  --setenv ECRAN "${ECRAN:-1920x1080}" --setenv GSETTINGS_BACKEND keyfile \
+  --chdir /home/parent \
+  dbus-run-session -- /projet/test/dedans

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "siiimple.menu",
+  "name": "siiimple",
+  "version": "1.0.0",
+  "author": "tomgraal",
+  "description": "Les boutons Accueil et Menu, en toutes lettres",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "siiimple", "description": "Les boutons Accueil et Menu", "category": "Tools", "allowMultiple": false, "defaultSection": "left" }
+}

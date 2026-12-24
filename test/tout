@@ -1,0 +1,12 @@
+#!/bin/bash
+# Lance les scénarios (tous, ou ceux nommés) en même temps, chacun dans son bac à sable.
+cd "$(dirname "$0")" || exit 1
+scenarios=("$@"); ((${#scenarios[@]})) || scenarios=(usage applis retrait clics)
+rm -rf sortie
+for s in "${scenarios[@]}"; do
+  mkdir -p sortie/$s
+  timeout 100 ./bac-a-sable $s.sh sortie/$s >sortie/$s/console.txt 2>&1 &
+done
+wait
+cat sortie/*/resultats.txt
+! grep -q ÉCHEC sortie/*/resultats.txt

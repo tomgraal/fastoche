@@ -1,0 +1,43 @@
+#!/bin/bash
+# Retire siiimple et remet le bureau tel qu'il était avant installer.sh.
+# Les paquets ajoutés (Shotwell) et la langue restent en place.
+set -euo pipefail
+
+ici=$(cd "$(dirname "$0")" && pwd)
+source "$ici/lib/commun.sh"
+
+((EUID != 0)) || erreur "lancez ce script avec le compte concerné, pas en root."
+[[ -d $AVANT/maison ]] || erreur "aucune sauvegarde dans $AVANT : siiimple n'est pas installé."
+
+etape "Retour au bureau d'avant"
+# L'état actuel est archivé, pas effacé : une application ajoutée depuis
+# l'installation s'y retrouve.
+archive=$ETAT/retire.$(date +%s)
+for chemin in "${MODIFIES[@]}"; do
+  if [[ -e $HOME/$chemin ]]; then
+    mkdir -p "$archive/$(dirname "$chemin")"
+    mv "$HOME/$chemin" "$archive/$chemin"
+  fi
+  [[ -e $AVANT/maison/$chemin ]] || continue
+  mkdir -p "$(dirname "$HOME/$chemin")"
+  cp -a "$AVANT/maison/$chemin" "$HOME/$chemin"
+done
+
+pkill -f "quickshell -n -p $CONFIG/accueil" 2>/dev/null || true
+rm -rf -- "$PLUGIN" "$ICONES"/siiimple-*.svg
+
+[[ ! -s $AVANT/texte-gtk ]] ||
+  gsettings set org.gnome.desktop.interface text-scaling-factor "$(<"$AVANT/texte-gtk")" 2>/dev/null || true
+theme=$(cat "$AVANT/theme" 2>/dev/null || true)
+omarchy-theme-set "${theme:-tokyo-night}"
+rm -rf -- "$THEME"
+
+for dossier in "${REGLES_NAVIGATEUR[@]}"; do
+  [[ ! -f $dossier/siiimple.json ]] || sudo rm -f "$dossier/siiimple.json"
+done
+
+mv "$CONFIG" "$archive/siiimple"
+mv "$AVANT" "$archive/sauvegarde-restauree"
+if dans_la_session; then hyprctl reload >/dev/null; fi
+
+etape "C'est fait. Redémarrez l'ordinateur. (Ancien état : $archive)"
