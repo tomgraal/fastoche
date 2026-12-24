@@ -1,0 +1,19 @@
+[
+  {"id": "credit-agricole", "nom": "Crédit Agricole", "url": "https://www.credit-agricole.fr/"},
+  {"id": "societe-generale", "nom": "Société Générale", "url": "https://particuliers.sg.fr/"},
+  {"id": "bnp-paribas", "nom": "BNP Paribas", "url": "https://mabanque.bnpparibas/"},
+  {"id": "banque-postale", "nom": "La Banque Postale", "url": "https://www.labanquepostale.fr/"},
+  {"id": "caisse-epargne", "nom": "Caisse d'Épargne", "url": "https://www.caisse-epargne.fr/"},
+  {"id": "banque-populaire", "nom": "Banque Populaire", "url": "https://www.banquepopulaire.fr/"},
+  {"id": "credit-mutuel", "nom": "Crédit Mutuel", "url": "https://www.creditmutuel.fr/"},
+  {"id": "credit-mutuel-bretagne", "nom": "Crédit Mutuel de Bretagne", "url": "https://www.cmb.fr/"},
+  {"id": "cic", "nom": "CIC", "url": "https://www.cic.fr/"},
+  {"id": "lcl", "nom": "LCL", "url": "https://www.lcl.fr/"},
+  {"id": "ccf", "nom": "CCF", "url": "https://www.ccf.fr/"},
+  {"id": "credit-cooperatif", "nom": "Crédit Coopératif", "url": "https://www.credit-cooperatif.coop/"},
+  {"id": "boursobank", "nom": "BoursoBank", "url": "https://www.boursobank.com/"},
+  {"id": "fortuneo", "nom": "Fortuneo", "url": "https://www.fortuneo.fr/"},
+  {"id": "hello-bank", "nom": "Hello bank!", "url": "https://www.hellobank.fr/"},
+  {"id": "monabanq", "nom": "Monabanq", "url": "https://www.monabanq.com/"},
+  {"id": "bforbank", "nom": "BforBank", "url": "https://www.bforbank.com/"}
+]

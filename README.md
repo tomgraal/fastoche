@@ -14,7 +14,7 @@ sur un Mac.
 - **Fenêtres** : elles s'ouvrent en grand, avec trois boutons à gauche (× fermer, − ranger dans le dock, + agrandir ou réduire). Le dock reste toujours visible.
 - **Barre du haut** : `Accueil` range tout ; `Menu` permet de voir plus gros, d'afficher qui appeler, d'éteindre. À droite, le son, le Wi-Fi et la batterie.
 - **Clavier** : aucun raccourci caché. Restent le volume, la luminosité, Alt+Tab, Alt+F4, Impr. écran, et Super+C/V/X/A.
-- **Navigateur** : bloqueur de publicités (uBlock Origin Lite) installé d'office, demandes de notifications des sites refusées, autres extensions interdites. Chrome affiche alors « Géré par votre organisation » : c'est normal.
+- **Navigateur** : bloqueur de publicités (uBlock Origin Lite) installé d'office, demandes de notifications des sites refusées, autres extensions du magasin interdites. Chrome affiche alors « Géré par votre organisation » : c'est normal.
 - **Verrouillage** au bout de 30 minutes, sans économiseur d'écran.
 
 ## Essayer d'abord
@@ -33,7 +33,9 @@ cd siiimple
 ./installer.sh
 ```
 
-L'installation demande l'adresse de la banque et qui appeler. Copiez l'adresse
+L'installation demande qui appeler en cas de souci. La banque, elle, se choisit dans
+une liste au premier démarrage, puis dans `Menu` > `Changer de banque`. Si elle n'y
+est pas, mettez son adresse dans `BANQUE_URL` (voir plus bas) : copiez-la
 depuis un courrier de la banque plutôt que depuis un moteur de recherche. Ces
 réponses restent dans `~/.config/siiimple/reglages.conf`, jamais dans le dépôt ;
 pour en changer, modifiez ce fichier et relancez `./installer.sh`.

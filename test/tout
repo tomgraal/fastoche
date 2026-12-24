@@ -1,11 +1,13 @@
 #!/bin/bash
 # Lance les scénarios (tous, ou ceux nommés) en même temps, chacun dans son bac à sable.
 cd "$(dirname "$0")" || exit 1
-scenarios=("$@"); ((${#scenarios[@]})) || scenarios=(usage applis retrait clics)
+scenarios=("$@"); ((${#scenarios[@]})) || scenarios=(usage applis retrait clics banque)
 rm -rf sortie
 for s in "${scenarios[@]}"; do
   mkdir -p sortie/$s
-  timeout 100 ./bac-a-sable $s.sh sortie/$s >sortie/$s/console.txt 2>&1 &
+  # Celui-ci ouvre les vrais sites.
+  [[ $s == banque ]] && reseau=1 || reseau=
+  RESEAU=$reseau timeout 100 ./bac-a-sable $s.sh sortie/$s >sortie/$s/console.txt 2>&1 &
 done
 wait
 cat sortie/*/resultats.txt

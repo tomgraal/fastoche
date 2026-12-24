@@ -5,6 +5,11 @@
   "PromotionsEnabled": false,
   "BackgroundModeEnabled": false,
   "ShowHomeButton": true,
-  "ExtensionInstallBlocklist": ["*"],
-  "ExtensionInstallForcelist": ["ddkjiahejlhfcafbddmgiahcphecmpfh;https://clients2.google.com/service/update2/crx"]
+  "ExtensionSettings": {
+    "update_url:https://clients2.google.com/service/update2/crx": { "installation_mode": "blocked" },
+    "ddkjiahejlhfcafbddmgiahcphecmpfh": {
+      "installation_mode": "force_installed",
+      "update_url": "https://clients2.google.com/service/update2/crx"
+    }
+  }
 }

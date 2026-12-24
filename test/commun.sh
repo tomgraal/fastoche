@@ -12,7 +12,8 @@ avant_session() {
   mkdir -p ~/.config/omarchy ~/.local/state/omarchy/done ~/.config/siiimple
   echo fr >~/.config/omarchy/language
   touch ~/.local/state/omarchy/done/{first-run-user,finalize-user}
-  sed 's|^BANQUE_URL=.*|BANQUE_URL="https://www.exemple.fr/"|; s|^AIDE_NOM=.*|AIDE_NOM="Camille"|; s|^AIDE_TELEPHONE=.*|AIDE_TELEPHONE="06 00 00 00 00"|' \
+  # Un scénario qui met BANQUE="" part comme un premier démarrage.
+  sed "s|^BANQUE_URL=.*|BANQUE_URL=\"${BANQUE-https://www.exemple.fr/}\"|;"' s|^AIDE_NOM=.*|AIDE_NOM="Camille"|; s|^AIDE_TELEPHONE=.*|AIDE_TELEPHONE="06 00 00 00 00"|' \
     /projet/reglages.exemple.conf >~/.config/siiimple/reglages.conf
   # L'échelle d'un portable courant ; l'écran invisible n'a pas de taille en
   # centimètres et Omarchy choisirait le double.

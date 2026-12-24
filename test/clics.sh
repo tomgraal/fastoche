@@ -5,7 +5,7 @@ pendant_session() {
   f=org.gnome.Nautilus
   hyprctl dismissnotify >/dev/null
   cliquer 145 22; sleep 0.8; photo 7-menu
-  cliquer 180 326; sleep 0.6; photo 8-aide
+  cliquer 180 400; sleep 0.6; photo 8-aide
   cliquer 1700 700; sleep 0.4
   cliquer 145 22; cliquer 200 108; sleep 1.5; photo 8b-applications
   cliquer 30 900; sleep 0.6

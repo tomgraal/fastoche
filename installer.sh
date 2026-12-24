@@ -39,7 +39,6 @@ if [[ ! -f $CONFIG/reglages.conf ]]; then
       sed -i "s|^$1=.*|$1=\"$reponse\"|" "$CONFIG/reglages.conf"
     }
     echo "Quelques questions (Entrée pour passer) :"
-    demander BANQUE_URL "Adresse exacte du site de la banque ?"
     demander COURRIER_URL "Adresse de leur messagerie ?"
     demander AIDE_NOM "Prénom de la personne à appeler en cas de souci ?"
     demander AIDE_TELEPHONE "Son numéro de téléphone ?"
@@ -115,7 +114,8 @@ site() {
 
 renommer omarchy-browser "Internet" internet
 [[ -z $COURRIER_URL ]] || site siiimple-courrier "Courrier" courrier "$COURRIER_URL"
-[[ -z $BANQUE_URL ]] || site siiimple-banque "Banque" banque "$BANQUE_URL"
+"$CONFIG/bin/siiimple-banque" lanceur
+ajouter siiimple-banque "Banque" banque
 site siiimple-impots "Impôts" impots https://www.impots.gouv.fr/accueil
 site siiimple-facebook "Facebook" facebook https://www.facebook.com/
 site siiimple-youtube "YouTube" youtube https://www.youtube.com/

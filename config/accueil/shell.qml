@@ -11,6 +11,8 @@ ShellRoot {
   property var applis: []
   property date maintenant: new Date()
 
+  ChoixBanque {}
+
   FileView {
     path: Quickshell.shellPath("applis.json")
     watchChanges: true

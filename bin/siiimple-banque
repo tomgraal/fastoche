@@ -1,0 +1,43 @@
+#!/bin/bash
+# La banque derrière le bouton « Banque ».
+#
+#   siiimple-banque demander        affiche l'écran de choix
+#   siiimple-banque choisir <id>    retient une banque de banques.json
+#   siiimple-banque lanceur         réécrit le bouton d'après reglages.conf
+#   siiimple-banque a-demander      réussit si la question n'a jamais été posée
+set -euo pipefail
+
+dossier=$HOME/.config/siiimple
+reglages=$dossier/reglages.conf
+lanceur=$HOME/.local/share/applications/siiimple-banque.desktop
+adresse() { (BANQUE_URL=""; source "$reglages"; printf '%s' "$BANQUE_URL"); }
+
+ecrire_lanceur() {
+  local url
+  url=$(adresse)
+  if [[ -n $url ]]; then
+    omarchy-webapp-install siiimple-banque "$url" siiimple-banque >/dev/null
+    sed -i 's/^Name=.*/Name=Banque/; s/^Comment=.*/Comment=Banque/' "$lanceur"
+  else
+    # Pas encore choisie : le bouton pose la question.
+    printf '%s\n' '[Desktop Entry]' Type=Application Name=Banque Icon=siiimple-banque \
+      "Exec=\"$dossier/bin/siiimple-banque\" demander" >"$lanceur"
+  fi
+}
+
+case ${1:-} in
+  demander) exec quickshell ipc -p "$dossier/accueil" call banque demander ;;
+  choisir)
+    # Seules les adresses vérifiées de la liste sont acceptées.
+    url=$(jq -er --arg id "${2:?banque manquante}" '.[] | select(.id == $id) | .url' "$dossier/accueil/banques.json")
+    if grep -q '^BANQUE_URL=' "$reglages"; then
+      sed -i "s|^BANQUE_URL=.*|BANQUE_URL=\"$url\"|" "$reglages"
+    else
+      printf 'BANQUE_URL="%s"\n' "$url" >>"$reglages"
+    fi
+    ecrire_lanceur
+    ;;
+  lanceur) ecrire_lanceur ;;
+  a-demander) [[ -z $(adresse) && ! -e $dossier/banque-demandee ]] ;;
+  *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac
