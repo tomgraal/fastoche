@@ -27,6 +27,13 @@ MODIFIES=(
   .local/state/omarchy/toggles/hypr
 )
 
+# Réglages de Shotwell : clair comme le reste, sans son message de bienvenue, et
+# les photos du dossier Images y apparaissent toutes seules.
+SHOTWELL=("ui show-welcome-dialog false" "ui use-dark-theme false" "files auto-import true")
+shotwell() { # shotwell <get|set> <partie> <clé> [valeur]
+  gsettings "$1" "org.gnome.shotwell.preferences.$2:/org/gnome/shotwell/preferences/$2/" "${@:3}" 2>/dev/null
+}
+
 etape() { printf '\n\e[1m%s\e[0m\n' "$1"; }
 erreur() { printf 'Erreur : %s\n' "$1" >&2; exit 1; }
 dans_la_session() { hyprctl version >/dev/null 2>&1; }
@@ -45,6 +52,10 @@ sauvegarder() {
   done
   cat "$THEME_ACTUEL" >"$travail/theme" 2>/dev/null || true
   gsettings get org.gnome.desktop.interface text-scaling-factor >"$travail/texte-gtk" 2>/dev/null || true
+  local partie cle
+  while read -r partie cle _; do
+    printf '%s %s %s\n' "$partie" "$cle" "$(shotwell get "$partie" "$cle")"
+  done < <(printf '%s\n' "${SHOTWELL[@]}") >"$travail/shotwell"
   mv "$travail" "$AVANT"
 }
 

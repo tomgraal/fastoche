@@ -28,6 +28,9 @@ rm -rf -- "$PLUGIN" "$ICONES"/siiimple-*.svg
 
 [[ ! -s $AVANT/texte-gtk ]] ||
   gsettings set org.gnome.desktop.interface text-scaling-factor "$(<"$AVANT/texte-gtk")" 2>/dev/null || true
+if [[ -f $AVANT/shotwell ]]; then
+  while read -r partie cle valeur; do [[ -z $valeur ]] || shotwell set "$partie" "$cle" "$valeur" || true; done <"$AVANT/shotwell"
+fi
 theme=$(cat "$AVANT/theme" 2>/dev/null || true)
 omarchy-theme-set "${theme:-tokyo-night}"
 rm -rf -- "$THEME"

@@ -12,6 +12,8 @@ empreinte() { (cd ~ && find .config/hypr .config/omarchy .config/foot .config/al
 
 avant_session() {
   : >/sortie/resultats.txt
+  # Bureau, Images, Téléchargements… comme sur un vrai compte.
+  xdg-user-dirs-update
   omarchy-theme-set catppuccin-latte >/dev/null 2>&1
   bash /usr/share/omarchy/install/user/default-keyring.sh
   mkdir -p ~/.config/omarchy ~/.local/state/omarchy/done ~/.config/siiimple

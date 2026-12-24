@@ -137,6 +137,9 @@ printf '%s\n' '[Desktop Entry]' Type=Application "Name=Réglages" Icon=siiimple-
   "Exec=quickshell ipc -p \"$CONFIG/accueil\" call reglages afficher reglages" >"$APPLIS/siiimple-reglages.desktop"
 printf '%s\n' "$accueil" >"$CONFIG/accueil/applis.json"
 
+while read -r partie cle valeur; do shotwell set "$partie" "$cle" "$valeur" || true
+done < <(printf '%s\n' "${SHOTWELL[@]}")
+
 # La grille « Toutes les applications » ne montre que le reste d'utile.
 masquer_applis
 

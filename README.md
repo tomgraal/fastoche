@@ -13,6 +13,7 @@ sur un Mac.
 - **Écran d'accueil** : Internet, Courrier, Banque, Impôts, Services publics, Facebook, YouTube, Photos, Documents, chacun avec son nom. Recliquer sur une appli ouverte la ramène, sans en ouvrir une seconde.
 - **Fenêtres** : elles s'ouvrent en grand, avec trois boutons à gauche (× fermer, − ranger dans le dock, + agrandir ou réduire). Le dock reste toujours visible.
 - **Services publics** : Sécurité sociale, Mon espace santé, retraite, impôts, papiers d'identité, Service Public, CAF, amendes, France Travail. Ces boutons mènent aux sites officiels sans passer par un moteur de recherche. La liste est dans `config/accueil/services.json`.
+- **Photos** : celles du dossier Images y apparaissent toutes seules.
 - **Fermer l'accueil** : son bouton rouge laisse voir le fond d'écran ; `Accueil`, en haut à gauche, le ramène.
 - **Réglages** (dans `Menu` et dans le dock) : fond d'écran (y compris leurs photos), imprimante, téléphone par câble, télévision, Wi-Fi, son, Bluetooth, et « Tous les réglages » qui ouvre ceux d'Omarchy. Brancher une télévision affiche tout seul la question « Où voulez-vous voir l'image ? ».
 - **Barre du haut** : `Accueil` range tout ; `Menu` permet de voir plus gros, d'afficher qui appeler, d'éteindre. À droite, le son, le Wi-Fi et la batterie.

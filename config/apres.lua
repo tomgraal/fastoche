@@ -88,18 +88,87 @@ function siiimple.agrandir(adresse)
   end
 end
 
--- Une application s'ouvre en grand. Les petites boîtes de dialogue, qu'Omarchy
--- ne marque pas comme siennes, gardent leur taille.
+-- Les boîtes de dialogue connues, par adresse.
+local boites = {}
+
+-- Omarchy laisse à leur taille les boîtes qui se déclarent. Celles des applications
+-- plus anciennes ne le font pas, mais leur nom les trahit : « shotwell » pour une
+-- boîte de « org.gnome.Shotwell ». Elles gardent la taille moyenne d'Omarchy.
+local function est_boite(f)
+  if not o.has_tag(f, "omarchy-mode-floated") then return true end
+  local fin = "." .. (f.class or ""):lower()
+  for _, g in ipairs(hl.get_windows()) do
+    if g.address ~= f.address and g.pid == f.pid and (g.class or ""):lower():sub(-#fin) == fin then return true end
+  end
+  return false
+end
+
+-- Une application s'ouvre en grand, une boîte de dialogue reste petite.
 hl.on("window.open", function(f)
   local adresse, classe = f.address, f.class or ""
   if classe:lower():find("calc") or classe:find("^gcr%-prompter$") then return end
   hl.timer(function()
     local g = fenetre(adresse)
-    if g and o.has_tag(g, "omarchy-mode-floated") and (g.fullscreen or 0) == 0 then
-      local p = grande_place(g)
-      if p then poser(g, p) end
+    if not g or not g.floating or (g.fullscreen or 0) ~= 0 then return end
+    if est_boite(g) then
+      boites[adresse] = true
+      return
     end
+    local p = grande_place(g)
+    if p then poser(g, p) end
   end, { type = "oneshot", timeout = 60 })
+end)
+hl.on("window.destroy", function(f) if f then boites[f.address] = nil end end)
+
+-- Certaines applications changent de taille toutes seules : Shotwell s'élargit à
+-- l'arrivée des photos, et son bouton rouge sort de l'écran. Quand une taille a
+-- changé puis s'est posée, la fenêtre est ramenée là où tout reste visible.
+local vues = {}
+hl.timer(function()
+  local suivantes = {}
+  for _, f in ipairs(hl.get_windows()) do
+    if f.floating and (f.fullscreen or 0) == 0 and f.workspace and f.workspace.id >= 1 then
+      local taille = f.size.x .. "x" .. f.size.y
+      local vue = vues[f.address] or {}
+      local p = taille == vue.taille and taille ~= vue.faite and grande_place(f)
+      if p then
+        local l, h = math.min(f.size.x, p.l), math.min(f.size.y, p.h)
+        local trop_grande = l ~= f.size.x or h ~= f.size.y
+        -- Une application peut refuser de rétrécir, et revenir à la même taille :
+        -- la fenêtre est alors seulement déplacée, pour que ses boutons se voient.
+        if trop_grande and vue.tentee == taille then l, h, trop_grande = f.size.x, f.size.y, false end
+        if trop_grande or f.at.x < p.x or f.at.y < p.y then
+          poser(f, {
+            l = l, h = h,
+            x = math.max(p.x, math.min(f.at.x, p.x + p.l - l)),
+            y = math.max(p.y, math.min(f.at.y, p.y + p.h - h)),
+          })
+        end
+        if trop_grande then vue.tentee = taille else vue.faite = taille end
+      end
+      suivantes[f.address] = { taille = taille, tentee = vue.tentee, faite = vue.faite }
+    end
+  end
+  vues = suivantes
+end, { type = "repeat", timeout = 400 })
+
+-- Une boîte de dialogue bloque son application : cachée derrière la grande
+-- fenêtre, elle la ferait croire en panne. Elle passe donc toujours devant.
+hl.on("window.active", function(f)
+  if not f then return end
+  local adresse = f.address
+  hl.timer(function()
+    local g = fenetre(adresse)
+    if not g or not g.workspace or boites[adresse] then return end
+    for _, d in ipairs(hl.get_windows()) do
+      if d.address ~= adresse and d.pid == g.pid
+        and d.workspace and d.workspace.id == g.workspace.id and boites[d.address] then
+        hl.dispatch(hl.dsp.focus({ window = d }))
+        hl.dispatch(hl.dsp.window.bring_to_top())
+        return
+      end
+    end
+  end, { type = "oneshot", timeout = 120 })
 end)
 
 -- Barres de titre -----------------------------------------------------------
