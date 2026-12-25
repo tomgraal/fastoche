@@ -68,7 +68,7 @@ sauvegarder() {
 }
 
 # Omarchy nomme les dossiers personnels en anglais, quelle que soit la langue.
-DOSSIERS=("DOWNLOAD Downloads Téléchargements" "MUSIC Music Musique" "PICTURES Pictures Images" "VIDEOS Videos Vidéos")
+DOSSIERS=("DESKTOP Desktop Bureau" "DOWNLOAD Downloads Téléchargements" "TEMPLATES Templates Modèles" "MUSIC Music Musique" "PICTURES Pictures Images" "VIDEOS Videos Vidéos")
 favori() { printf 'file://%s/%s' "$HOME" "$(jq -rn --arg d "$1" '$d | @uri')"; }
 
 # Donne leur nom français aux dossiers restés à leur nom d'origine.
