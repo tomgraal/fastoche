@@ -38,7 +38,11 @@ shotwell() { # shotwell <get|set> <partie> <clé> [valeur]
   gsettings "$1" "org.gnome.shotwell.preferences.$2:/org/gnome/shotwell/preferences/$2/" "${@:3}" 2>/dev/null
 }
 
-etape() { printf '\n\e[1m%s\e[0m\n' "$1"; }
+etape() {
+  # Six lignes d'avance : sans quoi le dock, juste posé, cache le bas du terminal.
+  [[ ! -t 1 ]] || printf '\n\n\n\n\n\n\e[6A'
+  printf '\n\e[1m%s\e[0m\n' "$1"
+}
 erreur() { printf 'Erreur : %s\n' "$1" >&2; exit 1; }
 dans_la_session() { hyprctl version >/dev/null 2>&1; }
 
