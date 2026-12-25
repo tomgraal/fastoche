@@ -7,6 +7,7 @@ pendant_session() {
   verifier "aucune erreur Hyprland" "! grep -q . <(sed '/^no errors$/d;/^\s*$/d' /sortie/configerrors.txt)"
   hyprctl dismissnotify >/dev/null; sleep 0.5
   photo 1-accueil
+  verifier "sans Internet, l'accueil s'affiche sans météo" "[[ ! -e ~/.cache/fastoche/meteo.json ]] && hyprctl layers | grep -q fastoche-accueil"
   verifier "les dossiers sont en français" "[[ -d ~/Images && -d ~/Téléchargements && -d ~/Bureau && -d ~/Modèles && ! -e ~/Desktop && ! -e ~/Templates && $(xdg-user-dir DESKTOP) == ~/Bureau && ! -e ~/Pictures && $(xdg-user-dir PICTURES) == ~/Images ]]"
 
   f=org.gnome.Nautilus

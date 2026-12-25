@@ -18,6 +18,37 @@ ShellRoot {
     function montrer(): void { racine.ouvert = true }
   }
 
+  // L'éphéméride : la fête du jour, et la météo rafraîchie toutes les demi-heures.
+  property var saints: ({})
+  property var meteo: ({})
+  FileView {
+    path: Quickshell.shellPath("saints.json")
+    onLoaded: racine.saints = JSON.parse(text())
+  }
+  FileView {
+    id: fichierMeteo
+    path: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/fastoche/meteo.json"
+    printErrors: false
+    watchChanges: true
+    onFileChanged: reload()
+    onLoaded: { try { racine.meteo = JSON.parse(text()) } catch (e) { racine.meteo = {} } }
+  }
+  // Toutes les deux minutes, le script ne va sur Internet que si sa météo a vieilli :
+  // à l'ouverture de la session, la connexion arrive parfois après l'accueil.
+  Timer {
+    interval: 120000
+    running: true
+    repeat: true
+    triggeredOnStart: true
+    onTriggered: if (!chercherMeteo.running) chercherMeteo.running = true
+  }
+  // Le fichier n'existe pas encore au premier lancement : on le relit après chaque passage.
+  Process {
+    id: chercherMeteo
+    command: [Quickshell.shellPath("../bin/fastoche-meteo")]
+    onExited: fichierMeteo.reload()
+  }
+
   ChoixBanque {}
   ChoixService {}
   Reglages {}
@@ -139,6 +170,14 @@ ShellRoot {
               font.pixelSize: 21 * ecran.u
               color: "#4a4a4e"
             }
+          }
+
+          Ephemeride {
+            anchors.horizontalCenter: parent.horizontalCenter
+            u: ecran.u
+            maintenant: racine.maintenant
+            meteo: racine.meteo
+            saints: racine.saints
           }
 
           Grid {

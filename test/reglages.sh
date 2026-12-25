@@ -11,7 +11,7 @@ pendant_session() {
   for _ in {1..40}; do panneau accueil && break; sleep 0.25; done; sleep 1
   # Le premier clic ne fait que réveiller la souris, sur une zone vide.
   cliquer 100 600; photo 1-accueil
-  cliquer 541 281; sleep 0.5; photo 1b-ferme
+  cliquer 527 204; sleep 0.5; photo 1b-ferme
   verifier "le bouton rouge referme l'accueil" "! panneau accueil"
   cliquer 60 22; sleep 0.8
   verifier "cliquer sur Accueil le fait revenir" "panneau accueil"

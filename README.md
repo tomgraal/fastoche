@@ -37,6 +37,7 @@ Fastoche part de ces usages-là et retire tout le reste de la vue :
 ## Ce qui change
 
 - **Écran d'accueil** : Internet, Courrier, Banque, Impôts, Services publics, Facebook, YouTube, Photos, Documents, chacun avec son nom. Le même ensemble se retrouve dans le dock, toujours visible en bas.
+- **Éphéméride** : sous « Bonjour », trois cartes : la météo du jour (« Pensez au parapluie » quand la pluie est probable), la fête du jour (« Bonne fête aux Étienne », Noël, le 14 Juillet…) et les heures de lever et de coucher du soleil, avec « Les jours rallongent » ou « raccourcissent » ([détails](#léphéméride)).
 - **Fenêtres** : elles s'ouvrent en grand, avec trois boutons à gauche (× fermer, − ranger dans le dock, + agrandir ou réduire).
 - **Photos** : celles du dossier Images y apparaissent toutes seules, sans rien importer.
 - **Fermer l'accueil** : son bouton rouge laisse voir le fond d'écran ; `Accueil`, en haut à gauche, le ramène.
@@ -56,6 +57,21 @@ Fastoche part de ces usages-là et retire tout le reste de la vue :
 | Une fenêtre : trois boutons à gauche, le dock en bas | Les réglages, en mots simples |
 | ![J'ai besoin d'aide](docs/aide.png) | ![Le mode d'emploi](docs/mode-emploi.png) |
 | « J'ai besoin d'aide » : qui appeler, l'aide à distance | Le mode d'emploi en douze fiches |
+
+## L'éphéméride
+
+En haut de l'écran d'accueil, trois cartes changent chaque jour :
+
+- **La météo** : la température, le temps en un ou deux mots (« Ciel dégagé », « Averses »…), le minimum et le maximum de la journée. Si la pluie est probable à plus de 60 %, la carte dit « Pensez au parapluie ». La nuit, un ciel dégagé montre une lune.
+- **La fête du jour** : le prénom du calendrier (`config/accueil/saints.json`, 366 jours) et les jours fériés ou à part (Bonne année, Chandeleur, Fête de la musique, 14 Juillet, Toussaint, 11 Novembre, Noël…).
+- **Le soleil** : l'heure du lever et celle du coucher, et si les jours rallongent ou raccourcissent.
+
+La météo vient d'[Open-Meteo](https://open-meteo.com), gratuit et sans compte. Elle est
+rafraîchie toutes les demi-heures par `bin/fastoche-meteo`. Le lieu est, dans l'ordre :
+`VILLE` dans `~/.config/fastoche/reglages.conf` (demandée à l'installation), celui de la
+météo d'Omarchy, ou celui que devine la connexion Internet, parfois à plusieurs dizaines
+de kilomètres près. Sans Internet, la météo et le soleil disparaissent et la fête du jour
+reste.
 
 ## Les services publics
 
@@ -181,8 +197,8 @@ cd fastoche
 ./installer.sh
 ```
 
-L'installation demande le site où ils lisent leurs courriels (pour le bouton « Courrier »)
-et qui appeler en cas de souci. La banque, elle, se choisit au premier clic sur son bouton
+L'installation demande le site où ils lisent leurs courriels (pour le bouton « Courrier »),
+leur ville (pour la météo) et qui appeler en cas de souci. La banque, elle, se choisit au premier clic sur son bouton
 ([voir plus haut](#la-banque)). Ces réponses restent dans `~/.config/fastoche/reglages.conf`,
 jamais dans le dépôt ; pour en changer, modifiez ce fichier et relancez `./installer.sh`.
 Le même fichier règle la taille du texte des menus et de la barre (`TEXTE`).

@@ -45,6 +45,7 @@ if [[ ! -f $CONFIG/reglages.conf ]]; then
       [[ $site =~ ^([[:alnum:]._/?=-]+\.[[:alnum:]._/?=-]+)?$ ]]
     do echo "  Tapez l'adresse du site, pas leur adresse e-mail."; done
     sed -i "s|^COURRIER_URL=.*|COURRIER_URL=\"${site:+https://$site}\"|" "$CONFIG/reglages.conf"
+    demander VILLE "Leur ville, pour la météo de l'accueil ?"
     demander AIDE_NOM "Prénom de la personne à appeler en cas de souci ?"
     demander AIDE_TELEPHONE "Son numéro de téléphone ?"
   fi
