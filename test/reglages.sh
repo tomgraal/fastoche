@@ -1,12 +1,12 @@
 # Les réglages : fond d'écran, imprimante, téléphone, télévision, et l'accueil refermable.
 source /projet/test/commun.sh
 
-panneau() { hyprctl layers | grep -q "namespace: siiimple-$1"; }
-page() { quickshell ipc -p ~/.config/siiimple/accueil call reglages afficher "$1"; sleep 1.2; }
+panneau() { hyprctl layers | grep -q "namespace: fastoche-$1"; }
+page() { quickshell ipc -p ~/.config/fastoche/accueil call reglages afficher "$1"; sleep 1.2; }
 fond() { readlink ~/.local/state/omarchy/current/background; }
 
 pendant_session() {
-  b=~/.config/siiimple/bin
+  b=~/.config/fastoche/bin
   hyprctl dismissnotify >/dev/null
   # Le premier clic ne fait que réveiller la souris, sur une zone vide.
   cliquer 100 600; photo 1-accueil
@@ -26,11 +26,11 @@ pendant_session() {
   page fond; sleep 1; photo 3-fond
   avant=$(fond); cliquer 960 500; sleep 2; photo 3b-choisi
   verifier "cliquer une image change le fond" "[[ '$(fond)' != '$avant' ]]"
-  $b/siiimple-fond mettre "$images/Été 2026/plage #1.jpg"; sleep 1.5
-  verifier "une photo devient le fond" "[[ '$(fond)' == */backgrounds/siiimple/photo-*.jpg && -s '$(fond)' ]]"
+  $b/fastoche-fond mettre "$images/Été 2026/plage #1.jpg"; sleep 1.5
+  verifier "une photo devient le fond" "[[ '$(fond)' == */backgrounds/fastoche/photo-*.jpg && -s '$(fond)' ]]"
 
   page telephone; photo 4-telephone
-  $b/siiimple-telephone; verifier "aucun téléphone : c'est dit" "(( $? == 3 ))"
+  $b/fastoche-telephone; verifier "aucun téléphone : c'est dit" "(( $? == 3 ))"
   # De faux téléphones : un verrouillé, puis un ouvert.
   mkdir -p /tmp/faux
   cat >/tmp/faux/gio <<'F'
@@ -41,16 +41,16 @@ exit 0
 F
   printf '#!/bin/bash\necho "$@" >/tmp/nautilus.txt\n' >/tmp/faux/nautilus
   chmod +x /tmp/faux/*
-  PATH=/tmp/faux:$PATH $b/siiimple-telephone; verifier "téléphone verrouillé : c'est dit" "(( $? == 4 ))"
-  touch /tmp/ouvert; PATH=/tmp/faux:$PATH $b/siiimple-telephone; sleep 0.5
+  PATH=/tmp/faux:$PATH $b/fastoche-telephone; verifier "téléphone verrouillé : c'est dit" "(( $? == 4 ))"
+  touch /tmp/ouvert; PATH=/tmp/faux:$PATH $b/fastoche-telephone; sleep 0.5
   verifier "téléphone déverrouillé : ses fichiers s'ouvrent" "grep -q mtp://Fabricant_Modele_123/ /tmp/nautilus.txt"
 
   page tele; photo 5-tele-absente
   cliquer 1066 607; sleep 0.5
-  quickshell ipc -p ~/.config/siiimple/accueil call reglages afficher reglages; sleep 0.8
+  quickshell ipc -p ~/.config/fastoche/accueil call reglages afficher reglages; sleep 0.8
   cliquer 1300 400; attendre system-config-printer
   hyprctl clients -j | jq -r '.[].class' >/sortie/classes.txt; photo 6-imprimante
   verifier "Imprimante s'ouvre" "grep -qi printer /sortie/classes.txt"
-  $b/siiimple-accueil; sleep 1
+  $b/fastoche-accueil; sleep 1
   for p in network audio bluetooth; do omarchy-shell omarchy.$p open >/sortie/$p.txt 2>&1; sleep 1; photo 7-$p; omarchy-shell omarchy.$p hide >/dev/null 2>&1; sleep 0.4; done
 }

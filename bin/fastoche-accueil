@@ -1,5 +1,5 @@
 #!/bin/bash
 # Montre l'écran d'accueil, même refermé, et range toutes les fenêtres dans le dock.
-quickshell ipc -p "$HOME/.config/siiimple/accueil" call accueil montrer >/dev/null 2>&1
+quickshell ipc -p "$HOME/.config/fastoche/accueil" call accueil montrer >/dev/null 2>&1
 hyprctl clients -j | jq -r '.[] | select(.workspace.id >= 1) | .address' |
   while read -r adresse; do omarchy-hyprland-window-minimize "$adresse"; done

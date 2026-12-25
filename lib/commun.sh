@@ -1,19 +1,19 @@
 # Partagé par installer.sh et desinstaller.sh.
 
-CONFIG=$HOME/.config/siiimple
-ETAT=$HOME/.local/state/siiimple
+CONFIG=$HOME/.config/fastoche
+ETAT=$HOME/.local/state/fastoche
 AVANT=$ETAT/avant
 HYPR=$HOME/.config/hypr/hyprland.lua
 SHELL_JSON=$HOME/.config/omarchy/shell.json
-PLUGIN=$HOME/.config/omarchy/plugins/siiimple.menu
-THEME=$HOME/.config/omarchy/themes/siiimple
+PLUGIN=$HOME/.config/omarchy/plugins/fastoche.menu
+THEME=$HOME/.config/omarchy/themes/fastoche
 APPLIS=$HOME/.local/share/applications
 ICONES=$HOME/.local/share/icons/hicolor/scalable/apps
-FONDS=$HOME/.config/omarchy/backgrounds/siiimple
+FONDS=$HOME/.config/omarchy/backgrounds/fastoche
 THEME_ACTUEL=$HOME/.local/state/omarchy/current/theme.name
 REGLES_NAVIGATEUR=(/etc/opt/chrome/policies/managed /etc/chromium/policies/managed)
 
-# Ce que siiimple modifie, et que desinstaller.sh remet, relatif au dossier personnel.
+# Ce que fastoche modifie, et que desinstaller.sh remet, relatif au dossier personnel.
 MODIFIES=(
   .config/hypr/hyprland.lua
   .config/omarchy/shell.json
@@ -81,7 +81,7 @@ franciser_dossiers() {
   [[ ! -f $favoris ]] || sed -i "\|^$(favori Projects)\\b|d" "$favoris"
   # Les dossiers d'un développeur, et celui-ci : gardés, mais hors de la vue.
   xdg-user-dirs-update --set PROJECTS "$HOME" 2>/dev/null || true
-  for anglais in Projects Work siiimple; do
+  for anglais in Projects Work fastoche; do
     grep -qxF "$anglais" "$HOME/.hidden" 2>/dev/null || printf '%s\n' "$anglais" >>"$HOME/.hidden"
   done
 }
@@ -96,7 +96,7 @@ retirer_conseils() {
   done
 }
 
-retirer_blocs() { sed -i '/^-- siiimple-debut$/,/^-- siiimple-fin$/d' "$HYPR"; }
+retirer_blocs() { sed -i '/^-- fastoche-debut$/,/^-- fastoche-fin$/d' "$HYPR"; }
 
 # Le lanceur d'origine d'une application. Après une première installation, celui
 # du dossier personnel est déjà renommé : celui d'avant fait foi.
@@ -108,8 +108,8 @@ trouver_appli() {
   return 1
 }
 
-# Les applications gardées dans la grille, en plus de celles de siiimple.
-VISIBLES='^(omarchy-browser|org\.gnome\.Shotwell|org\.gnome\.Nautilus|siiimple-.*|omacalc|omawrite|libreoffice-(writer|calc)|org\.gnome\.Papers|Google Maps|WhatsApp|Zoom|system-config-printer)$'
+# Les applications gardées dans la grille, en plus de celles de fastoche.
+VISIBLES='^(omarchy-browser|org\.gnome\.Shotwell|org\.gnome\.Nautilus|fastoche-.*|omacalc|omawrite|libreoffice-(writer|calc)|org\.gnome\.Papers|Google Maps|WhatsApp|Zoom|system-config-printer)$'
 
 masquer_applis() {
   local fichier id

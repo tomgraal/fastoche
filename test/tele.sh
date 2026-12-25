@@ -1,11 +1,11 @@
 # De faux écrans branchés et débranchés, sur un ordinateur fixe puis un portable.
 source /projet/test/commun.sh
 
-panneau() { hyprctl layers | grep -q "namespace: siiimple-reglages"; }
-etat() { ~/.config/siiimple/bin/siiimple-tele etat; }
+panneau() { hyprctl layers | grep -q "namespace: fastoche-reglages"; }
+etat() { ~/.config/fastoche/bin/fastoche-tele etat; }
 
 pendant_session() {
-  t=~/.config/siiimple/bin/siiimple-tele
+  t=~/.config/fastoche/bin/fastoche-tele
   hyprctl dismissnotify >/dev/null
   verifier "sans télévision" "[[ '$(etat)' == absente ]]"
   hyprctl output create headless HDMI-A-9 >/dev/null; sleep 4; photo 1-branchee

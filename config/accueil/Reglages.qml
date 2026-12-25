@@ -27,7 +27,7 @@ Scope {
     if (page === "fond") lireFonds.running = true
     if (page === "tele") lireEcran.running = true
   }
-  function commande(nom) { return Quickshell.shellPath("../bin/siiimple-" + nom) }
+  function commande(nom) { return Quickshell.shellPath("../bin/fastoche-" + nom) }
   function lancer(commande) {
     reglages.ouvert = false
     Quickshell.execDetached(commande)
@@ -95,7 +95,7 @@ Scope {
 
     Panneau {
       id: fenetre
-      WlrLayershell.namespace: "siiimple-reglages"
+      WlrLayershell.namespace: "fastoche-reglages"
       titre: reglages.page === "fond" ? "Quel fond d'écran voulez-vous ?"
         : reglages.page === "telephone" ? "Brancher votre téléphone"
         : reglages.page === "tele" ? "Sur la télévision" : "Réglages"

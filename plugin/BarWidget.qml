@@ -7,11 +7,11 @@ import qs.Ui
 
 BarWidget {
   id: root
-  moduleName: "siiimple.menu"
+  moduleName: "fastoche.menu"
   implicitWidth: boutons.implicitWidth
   implicitHeight: boutonMenu.implicitHeight
 
-  readonly property string dossier: Quickshell.env("HOME") + "/.config/siiimple"
+  readonly property string dossier: Quickshell.env("HOME") + "/.config/fastoche"
   property bool popupOpen: false
   property bool aide: false
   property var contact: ({})
@@ -38,7 +38,7 @@ BarWidget {
       bar: root.bar
       fontFamily: "Adwaita Sans"
       text: "Accueil"
-      onPressed: root.lancer(root.dossier + "/bin/siiimple-accueil")
+      onPressed: root.lancer(root.dossier + "/bin/fastoche-accueil")
     }
     WidgetButton {
       id: boutonMenu

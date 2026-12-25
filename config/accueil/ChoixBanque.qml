@@ -14,7 +14,7 @@ Scope {
   property var banques: []
   property var miennes: []
   property var contact: ({})
-  readonly property string commande: Quickshell.shellPath("../bin/siiimple-banque")
+  readonly property string commande: Quickshell.shellPath("../bin/fastoche-banque")
   readonly property var restantes: banques.filter(function(b) {
     return !choix.miennes.some(function(m) { return m.id === b.id })
   })
@@ -33,7 +33,7 @@ Scope {
 
   function ouvrir(id) {
     choix.ouvert = false
-    Quickshell.execDetached([Quickshell.shellPath("../bin/siiimple-ouvrir"), "siiimple-banque-" + id])
+    Quickshell.execDetached([Quickshell.shellPath("../bin/fastoche-ouvrir"), "fastoche-banque-" + id])
   }
 
   IpcHandler {
@@ -75,7 +75,7 @@ Scope {
 
     Panneau {
       id: fenetre
-      WlrLayershell.namespace: "siiimple-banque"
+      WlrLayershell.namespace: "fastoche-banque"
       titre: choix.page === "absente" ? "Pas de souci"
         : choix.page === "retirer" ? "Quelle banque retirer ?"
         : choix.page === "liste" ? (choix.miennes.length > 0 ? "Quelle banque ajouter ?" : "Quelle est votre banque ?")

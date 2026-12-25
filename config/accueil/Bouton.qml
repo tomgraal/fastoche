@@ -25,7 +25,7 @@ Rectangle {
     width: 56 * bouton.u
     height: width
     sourceSize: Qt.size(160, 160)
-    source: bouton.icone ? Quickshell.shellPath("../icones/siiimple-" + bouton.icone + ".svg") : ""
+    source: bouton.icone ? Quickshell.shellPath("../icones/fastoche-" + bouton.icone + ".svg") : ""
   }
   Column {
     // Centré seul, aligné à gauche à côté d'une icône.

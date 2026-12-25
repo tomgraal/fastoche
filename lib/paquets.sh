@@ -1,7 +1,7 @@
 # Partagé par essayer et machine-virtuelle : des paquets extraits dans un dossier
 # à part, sans rien installer sur l'ordinateur.
 
-CACHE=${XDG_CACHE_HOME:-$HOME/.cache}/siiimple
+CACHE=${XDG_CACHE_HOME:-$HOME/.cache}/fastoche
 
 # extraire <dossier> <paquets...> : une seule fois, dépendances manquantes comprises.
 extraire() {

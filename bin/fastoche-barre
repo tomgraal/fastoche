@@ -2,7 +2,7 @@
 # Remet la barre et le dock comme prévu. Dans Omarchy, tirer un bouton hors de la
 # barre l'enlève, et tirer la barre la change de bord : trop facile par accident.
 # Lancé par l'accueil à l'ouverture de la session et à chaque changement.
-prevu=$HOME/.config/siiimple/shell.json
+prevu=$HOME/.config/fastoche/shell.json
 actuel=$(readlink -f "$HOME/.config/omarchy/shell.json")
 [[ -s $prevu ]] || exit 0
 if [[ -s $actuel ]] && jq -e --slurpfile p "$prevu" '.bar == $p[0].bar and .dock == $p[0].dock' "$actuel" >/dev/null 2>&1; then exit 0; fi

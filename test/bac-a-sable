@@ -12,7 +12,7 @@ projet=$(cd "$(dirname "$0")/.." && pwd)
 script=$(realpath "$1")
 sortie=$(realpath -m "${2:-$projet/test/sortie}")
 mkdir -p "$sortie"
-maison=$(mktemp -d /tmp/siiimple-maison.XXXXXX)
+maison=$(mktemp -d /tmp/fastoche-maison.XXXXXX)
 trap 'rm -rf -- "$maison"' EXIT
 # ESSAI=1 (voir ./essayer) : dans une fenêtre de la session en cours, avec
 # Internet. Seule la connexion à l'affichage entre dans le bac.
@@ -31,10 +31,10 @@ if [[ -n ${ESSAI:-} ]]; then
 fi
 
 # Le navigateur ne voit ni les règles ni les extensions de l'ordinateur hôte,
-# seulement les règles de siiimple.
+# seulement les règles de fastoche.
 navigateur=()
 for d in /etc/chromium/policies/managed /etc/opt/chrome/policies/managed; do
-  [[ -d $d ]] && navigateur+=(--tmpfs "$d" --ro-bind "$projet/config/navigateur.json" "$d/siiimple.json")
+  [[ -d $d ]] && navigateur+=(--tmpfs "$d" --ro-bind "$projet/config/navigateur.json" "$d/fastoche.json")
 done
 for d in /usr/share/chromium/extensions /usr/share/google-chrome/extensions; do
   [[ -d $d ]] && navigateur+=(--tmpfs "$d")

@@ -1,4 +1,4 @@
--- siiimple, seconde partie : lue après tous les autres réglages.
+-- fastoche, seconde partie : lue après tous les autres réglages.
 
 local HAUTEUR_TITRE = 40
 local MARGE = 8
@@ -70,7 +70,7 @@ local tailles = {}
 -- Le bouton vert. Le vrai « maximiser » de Hyprland cache le dock, et avec lui
 -- le chemin du retour : la fenêtre prend donc juste toute la place libre. Un
 -- second clic lui rend sa taille.
-function siiimple.agrandir(adresse)
+function fastoche.agrandir(adresse)
   local f = fenetre(adresse)
   local p = f and grande_place(f)
   if not p then return end
@@ -173,7 +173,7 @@ end)
 
 -- Barres de titre -----------------------------------------------------------
 
-if siiimple.ajouter_bouton then
+if fastoche.ajouter_bouton then
   hl.config({
     plugin = {
       hyprbars = {
@@ -185,7 +185,7 @@ if siiimple.ajouter_bouton then
         bar_text_size = 13,
         bar_text_align = "center",
         button_rounding = 12,
-        on_double_click = "hyprctl eval 'siiimple.agrandir(\"%WINDOW%\")'",
+        on_double_click = "hyprctl eval 'fastoche.agrandir(\"%WINDOW%\")'",
       },
     },
   })
@@ -195,9 +195,9 @@ if siiimple.ajouter_bouton then
   for _, b in ipairs({
     { icon = "×", fond = "rgb(ff6159)", action = "hyprctl dispatch 'hl.dsp.window.close({ window = \"address:%WINDOW%\" })'" },
     { icon = "−", fond = "rgb(ffbd2e)", action = "omarchy-hyprland-window-minimize %WINDOW%" },
-    { icon = "+", fond = "rgb(28c941)", action = "hyprctl eval 'siiimple.agrandir(\"%WINDOW%\")'" },
+    { icon = "+", fond = "rgb(28c941)", action = "hyprctl eval 'fastoche.agrandir(\"%WINDOW%\")'" },
   }) do
-    siiimple.ajouter_bouton({ bg_color = b.fond, fg_color = "rgb(3a1512)", size = 24, icon = b.icon, action = b.action })
+    fastoche.ajouter_bouton({ bg_color = b.fond, fg_color = "rgb(3a1512)", size = 24, icon = b.icon, action = b.action })
   end
 
   -- Omarchy laisse le navigateur sans barre de titre, donc sans bouton pour le
@@ -229,4 +229,4 @@ o.bind("SUPER + CTRL + ALT + M", "Dépannage : menu Omarchy", { menu = "root" })
 
 -- Écran d'accueil -----------------------------------------------------------
 
-o.exec_on_start("uwsm-app -- quickshell -n -p " .. os.getenv("HOME") .. "/.config/siiimple/accueil")
+o.exec_on_start("uwsm-app -- quickshell -n -p " .. os.getenv("HOME") .. "/.config/fastoche/accueil")

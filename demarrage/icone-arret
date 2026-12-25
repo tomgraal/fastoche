@@ -1,0 +1,5 @@
+#!/bin/sh
+# L'image d'extinction de Fastoche, à la place de omarchy-theme-set-splash-icon
+# (mêmes arguments : <couleur> <fichier>). Posé par fastoche-demarrage.
+[ $# -eq 2 ] || { echo "Usage: omarchy-theme-set-splash-icon <accent> <output>" >&2; exit 1; }
+exec cat /usr/local/share/fastoche/arret.png >"$2"

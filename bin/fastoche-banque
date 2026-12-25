@@ -1,14 +1,14 @@
 #!/bin/bash
 # Les banques derrière le bouton « Banque ».
 #
-#   siiimple-banque ouvrir          affiche ses banques, ou demande laquelle ajouter
-#   siiimple-banque ajouter <id>    ajoute une banque de banques.json
-#   siiimple-banque retirer <id>    en retire une
-#   siiimple-banque liste           les banques choisies, en JSON
-#   siiimple-banque lanceur         réécrit les boutons d'après reglages.conf
+#   fastoche-banque ouvrir          affiche ses banques, ou demande laquelle ajouter
+#   fastoche-banque ajouter <id>    ajoute une banque de banques.json
+#   fastoche-banque retirer <id>    en retire une
+#   fastoche-banque liste           les banques choisies, en JSON
+#   fastoche-banque lanceur         réécrit les boutons d'après reglages.conf
 set -euo pipefail
 
-dossier=$HOME/.config/siiimple
+dossier=$HOME/.config/fastoche
 reglages=$dossier/reglages.conf
 applis=$HOME/.local/share/applications
 
@@ -36,21 +36,21 @@ regler() {
 ecrire_lanceurs() {
   local id nom url
   mkdir -p "$applis"
-  printf '%s\n' '[Desktop Entry]' Type=Application Name=Banque Icon=siiimple-banque \
-    "Exec=\"$dossier/bin/siiimple-banque\" ouvrir" >"$applis/siiimple-banque.desktop"
+  printf '%s\n' '[Desktop Entry]' Type=Application Name=Banque Icon=fastoche-banque \
+    "Exec=\"$dossier/bin/fastoche-banque\" ouvrir" >"$applis/fastoche-banque.desktop"
   # Un lanceur par banque : chacune a sa fenêtre, à son nom, dans le dock.
-  rm -f "$applis"/siiimple-banque-*.desktop
+  rm -f "$applis"/fastoche-banque-*.desktop
   while IFS=$'\t' read -r id nom url; do
-    omarchy-webapp-install "siiimple-banque-$id" "$url" siiimple-banque >/dev/null
+    omarchy-webapp-install "fastoche-banque-$id" "$url" fastoche-banque >/dev/null
     nom=$(sed 's/[\\&|]/\\&/g' <<<"$nom")
-    sed -i "s|^Name=.*|Name=$nom|; s|^Comment=.*|Comment=$nom|" "$applis/siiimple-banque-$id.desktop"
+    sed -i "s|^Name=.*|Name=$nom|; s|^Comment=.*|Comment=$nom|" "$applis/fastoche-banque-$id.desktop"
   done < <(liste | jq -r '.[] | [.id, .nom, .url] | @tsv')
 }
 
 case ${1:-} in
   ouvrir)
     [[ $(liste) == "[]" ]] && page=demander || page=mesBanques
-    exec "$dossier/bin/siiimple-panneau" banque "$page"
+    exec "$dossier/bin/fastoche-panneau" banque "$page"
     ;;
   ajouter)
     # Seules les banques de la liste vérifiée sont acceptées.

@@ -2,13 +2,13 @@
 BANQUE=""
 source /projet/test/commun.sh
 
-choisies() { sed -n 's/^BANQUES="\(.*\)"/\1/p' ~/.config/siiimple/reglages.conf; }
-question() { hyprctl layers | grep -q siiimple-banque; }
+choisies() { sed -n 's/^BANQUES="\(.*\)"/\1/p' ~/.config/fastoche/reglages.conf; }
+question() { hyprctl layers | grep -q fastoche-banque; }
 
 pendant_session() {
   hyprctl dismissnotify >/dev/null
   verifier "rien n'est demandé à l'ouverture de la session" "! question"
-  ouvrir siiimple-banque; sleep 1.5
+  ouvrir fastoche-banque; sleep 1.5
   verifier "le bouton Banque demande laquelle" question
   photo 1-question
   # Le premier clic ne fait que réveiller la souris, sur une zone vide.
@@ -17,7 +17,7 @@ pendant_session() {
   photo 2b-retour
   cliquer 1212 878
   verifier "Plus tard ferme la question" "! question"
-  ~/.config/siiimple/bin/siiimple-ouvrir siiimple-banque; sleep 1.5
+  ~/.config/fastoche/bin/fastoche-ouvrir fastoche-banque; sleep 1.5
   verifier "et le bouton la repose" question
   cliquer 958 338; sleep 1; photo 3-une-banque
   verifier "la première est retenue" "[[ '$(choisies)' == societe-generale ]]"
@@ -26,16 +26,16 @@ pendant_session() {
   verifier "la seconde aussi" "[[ '$(choisies)' == 'societe-generale bnp-paribas' ]]"
   cliquer 1329 719; sleep 0.5
   verifier "Fermer" "! question"
-  ~/.config/siiimple/bin/siiimple-ouvrir siiimple-banque; sleep 1.5; photo 3c-plusieurs
+  ~/.config/fastoche/bin/fastoche-ouvrir fastoche-banque; sleep 1.5; photo 3c-plusieurs
   verifier "avec deux banques, le bouton demande laquelle" question
   cliquer 960 611; sleep 8; photo 3d-banque
   verifier "la banque cliquée s'ouvre" "[[ '$(champ chrome-mabanque.bnpparibas__-Default .workspace.id)' == 1 ]]"
-  b=~/.config/siiimple/bin/siiimple-banque
+  b=~/.config/fastoche/bin/fastoche-banque
   verifier "une banque hors liste est refusée" "! $b ajouter inconnue"
   $b ouvrir & sleep 1.5
   cliquer 1047 719; sleep 0.5; photo 3e-retirer
   cliquer 960 506; sleep 1; photo 3f-une-seule
-  verifier "retirer" "[[ '$(choisies)' == bnp-paribas && ! -e ~/.local/share/applications/siiimple-banque-societe-generale.desktop ]]"
+  verifier "retirer" "[[ '$(choisies)' == bnp-paribas && ! -e ~/.local/share/applications/fastoche-banque-societe-generale.desktop ]]"
   verifier "avec une seule, on reste dans l'appli Banque" question
   cliquer 1329 667; sleep 0.5
   $b ouvrir & sleep 1.5

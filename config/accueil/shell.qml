@@ -39,7 +39,7 @@ ShellRoot {
     id: remettre
     interval: 800
     running: true
-    onTriggered: Quickshell.execDetached([Quickshell.shellPath("../bin/siiimple-barre")])
+    onTriggered: Quickshell.execDetached([Quickshell.shellPath("../bin/fastoche-barre")])
   }
 
   Timer {
@@ -58,7 +58,7 @@ ShellRoot {
       screen: modelData
       visible: racine.ouvert
       color: "transparent"
-      WlrLayershell.namespace: "siiimple-accueil"
+      WlrLayershell.namespace: "fastoche-accueil"
       WlrLayershell.layer: WlrLayer.Bottom
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
       exclusionMode: ExclusionMode.Normal
@@ -175,7 +175,7 @@ ShellRoot {
                   onClicked: {
                     if (attente.running) return
                     attente.start()
-                    Quickshell.execDetached([Quickshell.shellPath("../bin/siiimple-ouvrir"), bouton.modelData.id])
+                    Quickshell.execDetached([Quickshell.shellPath("../bin/fastoche-ouvrir"), bouton.modelData.id])
                   }
                 }
               }

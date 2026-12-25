@@ -1,10 +1,10 @@
 #!/bin/bash
 # L'ordinateur branché à une télévision (ou un vidéoprojecteur).
 #
-#   siiimple-tele etat      « absente », « pareil », « tele » ou « separes »
-#   siiimple-tele pareil    la même image sur les deux
-#   siiimple-tele tele      l'image seulement sur la télévision
-#   siiimple-tele nouveau   réussit si un écran vient d'être branché
+#   fastoche-tele etat      « absente », « pareil », « tele » ou « separes »
+#   fastoche-tele pareil    la même image sur les deux
+#   fastoche-tele tele      l'image seulement sur la télévision
+#   fastoche-tele nouveau   réussit si un écran vient d'être branché
 set -euo pipefail
 
 bascule=$HOME/.local/state/omarchy/toggles/hypr/internal-monitor-mirror.lua
@@ -44,7 +44,7 @@ case ${1:-} in
     omarchy-hyprland-monitor-internal off
     ;;
   nouveau)
-    memoire=$XDG_RUNTIME_DIR/siiimple-ecrans
+    memoire=$XDG_RUNTIME_DIR/fastoche-ecrans
     premiere=true connus=""
     [[ ! -f $memoire ]] || { premiere=false; connus=$(<"$memoire"); }
     # Un écran en copie n'est pas retenu : Hyprland peut taire son débranchement,

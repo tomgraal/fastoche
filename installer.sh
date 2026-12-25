@@ -1,8 +1,8 @@
 #!/bin/bash
-# Installe siiimple pour l'utilisateur courant, sur un Omarchy 4.6 ou plus récent.
+# Installe fastoche pour l'utilisateur courant, sur un Omarchy 4.6 ou plus récent.
 #
 #   ./installer.sh              tout installer (demande le mot de passe pour les paquets)
-#   ./installer.sh --sans-root  sans paquets, langue ni règles du navigateur
+#   ./installer.sh --sans-root  sans paquets, langue, règles du navigateur ni logo de démarrage
 #
 # Tout fichier modifié est d'abord mis de côté : ./desinstaller.sh remet le
 # bureau d'avant. Peut être relancé sans risque, par exemple après un changement
@@ -68,7 +68,7 @@ if $racine_ok; then
   fi
   etape "Navigateur : anti-publicité, et plus de notifications de sites"
   for dossier in "${REGLES_NAVIGATEUR[@]}"; do
-    sudo install -Dm644 "$ici/config/navigateur.json" "$dossier/siiimple.json"
+    sudo install -Dm644 "$ici/config/navigateur.json" "$dossier/fastoche.json"
   done
 fi
 
@@ -80,7 +80,7 @@ sauvegarder
 etape "Dossiers en français"
 franciser_dossiers
 
-# Fichiers de siiimple ------------------------------------------------------------
+# Fichiers de fastoche ------------------------------------------------------------
 
 etape "Fichiers"
 rm -rf -- "$CONFIG/icones" "$CONFIG/accueil" "$CONFIG/bin"
@@ -97,14 +97,14 @@ cp -r "$ici/theme" "$THEME"
 # Applications ----------------------------------------------------------------------
 
 mkdir -p "$APPLIS" "$ICONES"
-rm -f -- "$APPLIS"/siiimple-*.desktop
+rm -f -- "$APPLIS"/fastoche-*.desktop
 cp "$ici"/config/icones/*.svg "$ICONES/"
 gtk-update-icon-cache -qtf "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
 
 accueil='[]'
 # ajouter <identifiant> <nom> <icône> : sur l'écran d'accueil et dans le dock.
 ajouter() {
-  accueil=$(jq -c --arg id "$1" --arg nom "$2" --arg icone "siiimple-$3" '. + [$ARGS.named]' <<<"$accueil")
+  accueil=$(jq -c --arg id "$1" --arg nom "$2" --arg icone "fastoche-$3" '. + [$ARGS.named]' <<<"$accueil")
 }
 # renommer <identifiant> <nom> <icône> [ailleurs] : une appli installée, sous un
 # nom clair. « ailleurs » : seulement dans « Toutes les applications ».
@@ -112,37 +112,37 @@ renommer() {
   local source
   source=$(trouver_appli "$1") || { echo "  $2 : application $1 absente, bouton ignoré"; return 0; }
   sed -E "/^(Name|GenericName|Comment)(\[[^]]*\])?=/d; /^\[Desktop Entry\]/a Name=$2" "$source" |
-    sed -E "s|^Icon=.*|Icon=siiimple-$3|" >"$APPLIS/.siiimple.tmp"
-  mv "$APPLIS/.siiimple.tmp" "$APPLIS/$1.desktop"
+    sed -E "s|^Icon=.*|Icon=fastoche-$3|" >"$APPLIS/.fastoche.tmp"
+  mv "$APPLIS/.fastoche.tmp" "$APPLIS/$1.desktop"
   [[ ${4:-} == ailleurs ]] || ajouter "$1" "$2" "$3"
 }
 # site <identifiant> <nom> <icône> <adresse> : un site dans sa propre fenêtre,
 # trouvable dans « Toutes les applications ».
 site() {
-  omarchy-webapp-install "$1" "$4" "siiimple-$3" >/dev/null
+  omarchy-webapp-install "$1" "$4" "fastoche-$3" >/dev/null
   sed -i "s/^Name=.*/Name=$2/; s/^Comment=.*/Comment=$2/" "$APPLIS/$1.desktop"
 }
 
 renommer omarchy-browser "Internet" internet
-[[ -z $COURRIER_URL ]] || { site siiimple-courrier "Courrier" courrier "$COURRIER_URL"; ajouter siiimple-courrier "Courrier" courrier; }
-"$CONFIG/bin/siiimple-banque" lanceur
-ajouter siiimple-banque "Banque" banque
+[[ -z $COURRIER_URL ]] || { site fastoche-courrier "Courrier" courrier "$COURRIER_URL"; ajouter fastoche-courrier "Courrier" courrier; }
+"$CONFIG/bin/fastoche-banque" lanceur
+ajouter fastoche-banque "Banque" banque
 while IFS=$'\t' read -r id nom icone url; do
   site "$id" "$nom" "$icone" "$url"
 done < <(jq -r '.[] | [.id, .nom, .icone, .url] | @tsv' "$CONFIG/accueil/services.json")
-printf '%s\n' '[Desktop Entry]' Type=Application "Name=Services publics" Icon=siiimple-services \
-  "Exec=\"$CONFIG/bin/siiimple-panneau\" services afficher" >"$APPLIS/siiimple-services.desktop"
-ajouter siiimple-impots "Impôts" impots
-ajouter siiimple-services "Services publics" services
-site siiimple-facebook "Facebook" facebook https://www.facebook.com/
-ajouter siiimple-facebook "Facebook" facebook
-site siiimple-youtube "YouTube" youtube https://www.youtube.com/
-ajouter siiimple-youtube "YouTube" youtube
+printf '%s\n' '[Desktop Entry]' Type=Application "Name=Services publics" Icon=fastoche-services \
+  "Exec=\"$CONFIG/bin/fastoche-panneau\" services afficher" >"$APPLIS/fastoche-services.desktop"
+ajouter fastoche-impots "Impôts" impots
+ajouter fastoche-services "Services publics" services
+site fastoche-facebook "Facebook" facebook https://www.facebook.com/
+ajouter fastoche-facebook "Facebook" facebook
+site fastoche-youtube "YouTube" youtube https://www.youtube.com/
+ajouter fastoche-youtube "YouTube" youtube
 renommer org.gnome.Shotwell "Photos" photos
 renommer org.gnome.Nautilus "Documents" documents
 renommer system-config-printer "Imprimantes" imprimante ailleurs
-printf '%s\n' '[Desktop Entry]' Type=Application "Name=Réglages" Icon=siiimple-reglages \
-  "Exec=\"$CONFIG/bin/siiimple-panneau\" reglages afficher reglages" >"$APPLIS/siiimple-reglages.desktop"
+printf '%s\n' '[Desktop Entry]' Type=Application "Name=Réglages" Icon=fastoche-reglages \
+  "Exec=\"$CONFIG/bin/fastoche-panneau\" reglages afficher reglages" >"$APPLIS/fastoche-reglages.desktop"
 printf '%s\n' "$accueil" >"$CONFIG/accueil/applis.json"
 
 while read -r partie cle valeur; do shotwell set "$partie" "$cle" "$valeur" || true
@@ -157,9 +157,9 @@ masquer_applis
 # Barre et dock -----------------------------------------------------------------------
 
 etape "Barre, dock et thème"
-jq --argjson accueil "$accueil" '.dock.pinned = ($accueil | map(.id)) + ["siiimple-reglages"]' \
+jq --argjson accueil "$accueil" '.dock.pinned = ($accueil | map(.id)) + ["fastoche-reglages"]' \
   "$ici/config/shell.json" >"$SHELL_JSON.tmp"
-# Le modèle d'abord : siiimple-barre y ramène la barre et le dock.
+# Le modèle d'abord : fastoche-barre y ramène la barre et le dock.
 cp "$SHELL_JSON.tmp" "$CONFIG/shell.json.tmp"
 mv "$CONFIG/shell.json.tmp" "$CONFIG/shell.json"
 mv "$SHELL_JSON.tmp" "$SHELL_JSON"
@@ -167,24 +167,29 @@ mv "$SHELL_JSON.tmp" "$SHELL_JSON"
 # Hyprland : deux lignes balisées dans le fichier existant.
 retirer_blocs
 sed -i '/require("default.hypr.omarchy")/{
-i -- siiimple-debut
-i dofile(os.getenv("HOME") .. "/.config/siiimple/avant.lua")
-i -- siiimple-fin
+i -- fastoche-debut
+i dofile(os.getenv("HOME") .. "/.config/fastoche/avant.lua")
+i -- fastoche-fin
 }' "$HYPR"
 cat >>"$HYPR" <<'FIN'
--- siiimple-debut
-dofile(os.getenv("HOME") .. "/.config/siiimple/apres.lua")
--- siiimple-fin
+-- fastoche-debut
+dofile(os.getenv("HOME") .. "/.config/fastoche/apres.lua")
+-- fastoche-fin
 FIN
 
 retirer_conseils
 omarchy-display-text-size "$TEXTE" >/dev/null
 # Remettre le même thème ferait passer Omarchy au fond d'écran suivant.
 fond=""
-[[ $(cat "$THEME_ACTUEL" 2>/dev/null) != siiimple ]] || fond=$(readlink "${THEME_ACTUEL%/*}/background" || true)
-omarchy-theme-set siiimple
+[[ $(cat "$THEME_ACTUEL" 2>/dev/null) != fastoche ]] || fond=$(readlink "${THEME_ACTUEL%/*}/background" || true)
+omarchy-theme-set fastoche
 [[ ! -f $fond ]] || omarchy-theme-bg-set "$fond"
 rm -f "$HOME/.local/state/omarchy/toggles/hypr/bar-glassy.lua"
+
+if $racine_ok; then
+  etape "Logo au démarrage (une minute environ)"
+  sudo "$ici/demarrage/fastoche-demarrage" poser || echo "  Logo de démarrage non posé : celui d'Omarchy reste." >&2
+fi
 
 if dans_la_session; then
   hyprctl reload >/dev/null

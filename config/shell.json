@@ -5,7 +5,7 @@
     "position": "top",
     "background": "opaque",
     "layout": {
-      "left": [{ "id": "siiimple.menu" }],
+      "left": [{ "id": "fastoche.menu" }],
       "centerBegin": [],
       "center": [{ "id": "omarchy.clock", "format": "dddd d MMMM  HH:mm", "formatAlt": "dddd d MMMM  HH:mm" }],
       "centerEnd": [],

@@ -1,0 +1,13 @@
+# Remet le logo de Fastoche après une mise à jour d'Omarchy, avant que
+# 91-omarchy-initcpio-rebuild.hook ne regarde si les images de démarrage changent.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = omarchy
+Target = omarchy-settings
+
+[Action]
+Description = Logo de Fastoche au démarrage...
+When = PostTransaction
+Exec = /usr/local/share/fastoche/fastoche-demarrage remettre

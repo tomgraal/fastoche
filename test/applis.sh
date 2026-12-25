@@ -9,7 +9,7 @@ pendant_session() {
   ouvrir org.gnome.Shotwell; attendre org.gnome.Shotwell; photo 4-photos
   verifier "Photos s'ouvre" "[[ '$(champ org.gnome.Shotwell .workspace.id)' == 1 ]]"
   hyprctl clients -j | jq -r '.[] | [.class,.title,(.size|tostring)] | @tsv' >/sortie/fenetres.txt
-  ouvrir siiimple-impots; sleep 6; photo 5-impots
+  ouvrir fastoche-impots; sleep 6; photo 5-impots
   verifier "Impôts s'ouvre" "hyprctl clients | grep -q 'class: chrome-www.impots.gouv.fr__'"
   hyprctl clients -j | jq -r '.[] | [.class,.title,(.at|tostring),(.size|tostring),(.tags|tostring)] | @tsv' >>/sortie/fenetres.txt
 }

@@ -1,0 +1,77 @@
+#!/bin/bash
+# Le logo de Fastoche au démarrage, à la connexion et à l'extinction.
+#
+#   fastoche-demarrage poser     met le logo (installer.sh)
+#   fastoche-demarrage remettre  le remet après une mise à jour d'Omarchy (pacman)
+#   fastoche-demarrage retirer   rend son logo à Omarchy (desinstaller.sh)
+#   fastoche-demarrage etat      dit quel logo est en place
+#
+# Cet écran demande aussi le mot de passe du disque : un fichier d'Omarchy n'est
+# remplacé que si c'est exactement celui pour lequel le nôtre a été fait. Si une
+# mise à jour le change, celui d'Omarchy reste, et tout continue de marcher.
+set -euo pipefail
+
+PART=/usr/local/share/fastoche
+CROCHET=/etc/pacman.d/hooks/89-fastoche-demarrage.hook
+ici=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+
+# notre fichier | celui d'Omarchy | droits | empreinte attendue (Omarchy 4.6)
+FICHIERS=(
+  "Logo.qml /usr/share/omarchy/default/splash/ui/Logo.qml 644 7b3ff249b9742fa39a4ba286e19acaf524efa64af420d437ba7ac9bb6054e4f7"
+  "icone-arret /usr/bin/omarchy-theme-set-splash-icon 755 744aa2c80611d6b3ee8157a778025a63776c86108c7d078beb6293449fe8aeba"
+)
+
+pareil() { cmp -s -- "$1" "$2"; }
+
+remettre() {
+  local ligne notre cible droits empreinte
+  for ligne in "${FICHIERS[@]}"; do
+    read -r notre cible droits empreinte <<<"$ligne"
+    [[ -f $cible && -f $PART/$notre ]] || continue
+    pareil "$cible" "$PART/$notre" && continue
+    if [[ $(sha256sum <"$cible") == "$empreinte "* ]]; then
+      install -Dm644 -- "$cible" "$PART/omarchy/$notre"
+      install -m"$droits" -- "$PART/$notre" "$cible"
+    else
+      echo "fastoche-demarrage : Omarchy a changé $cible, son logo reste." >&2
+    fi
+  done
+}
+
+# Refait les images de démarrage si besoin, et l'image d'extinction.
+reconstruire() {
+  local couleurs=/var/lib/omarchy/login/colors nom valeurs=()
+  omarchy-boot-sync-initcpio
+  [[ -f $couleurs ]] || return 0
+  for nom in background foreground accent error; do
+    valeurs+=("$(sed -n "s/^$nom=#//p" "$couleurs")")
+  done
+  /usr/bin/omarchy-theme-set-splash-colors "${valeurs[@]}" >/dev/null ||
+    echo "fastoche-demarrage : l'image d'extinction n'a pas pu être refaite." >&2
+}
+
+[[ ${1:-} == etat ]] || ((EUID == 0)) || { echo "À lancer avec sudo." >&2; exit 1; }
+case ${1:-} in
+  poser)
+    install -Dm644 -t "$PART" -- "$ici/Logo.qml" "$ici/arret.png"
+    install -m755 -t "$PART" -- "$ici/icone-arret" "$ici/fastoche-demarrage"
+    install -Dm644 -- "$ici/89-fastoche-demarrage.hook" "$CROCHET"
+    remettre
+    reconstruire ;;
+  remettre) remettre ;;
+  retirer)
+    for ligne in "${FICHIERS[@]}"; do
+      read -r notre cible droits _ <<<"$ligne"
+      if [[ -f $PART/omarchy/$notre ]] && pareil "$cible" "$PART/$notre"; then
+        install -m"$droits" -- "$PART/omarchy/$notre" "$cible"
+      fi
+    done
+    rm -rf -- "$PART" "$CROCHET"
+    reconstruire ;;
+  etat)
+    for ligne in "${FICHIERS[@]}"; do
+      read -r notre cible _ <<<"$ligne"
+      if pareil "$cible" "$PART/$notre"; then echo "Fastoche  $cible"; else echo "Omarchy   $cible"; fi
+    done ;;
+  *) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

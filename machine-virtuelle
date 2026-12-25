@@ -6,9 +6,9 @@
 #   ./machine-virtuelle revenir    revient à cet Omarchy vierge
 #   ./machine-virtuelle supprimer  efface la machine, son image et QEMU
 #
-# Rien n'est installé sur cet ordinateur : tout est dans ~/.cache/siiimple.
+# Rien n'est installé sur cet ordinateur : tout est dans ~/.cache/fastoche.
 # Dans la machine, ce dépôt se récupère sans compte GitHub, tel qu'enregistré ici :
-#   git clone git://10.0.2.100/siiimple
+#   git clone git://10.0.2.100/fastoche
 set -euo pipefail
 ici=$(cd "$(dirname "$0")" && pwd)
 source "$ici/lib/paquets.sh"
@@ -79,7 +79,7 @@ if [[ ${AFFICHAGE:-} == aucun ]]; then affichage=(-device virtio-vga -display no
 else affichage=(-device virtio-vga-gl -display gtk,gl=on,zoom-to-fit=on); fi
 cd "$vm"
 avec_qemu qemu-system-x86_64 \
-  -name "siiimple : ordinateur d'essai" -machine q35,accel=kvm -cpu host -smp 4 -m "${MEMOIRE:-4G}" \
+  -name "Fastoche : ordinateur d'essai" -machine q35,accel=kvm -cpu host -smp 4 -m "${MEMOIRE:-4G}" \
   -drive if=pflash,format=raw,readonly=on,file=/usr/share/edk2/x64/OVMF_CODE.4m.fd \
   -drive if=pflash,format=raw,file=uefi.fd \
   -drive if=none,id=disque,file="$disque",discard=unmap -device virtio-blk-pci,drive=disque,bootindex=0 \

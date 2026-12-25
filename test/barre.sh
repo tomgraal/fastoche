@@ -1,7 +1,7 @@
 # Les gestes de souris qui, dans Omarchy, défont la barre pour de bon.
 source /projet/test/commun.sh
 
-prevue() { jq -e --slurpfile p ~/.config/siiimple/shell.json '.bar == $p[0].bar and .dock == $p[0].dock' ~/.config/omarchy/shell.json >/dev/null 2>&1; }
+prevue() { jq -e --slurpfile p ~/.config/fastoche/shell.json '.bar == $p[0].bar and .dock == $p[0].dock' ~/.config/omarchy/shell.json >/dev/null 2>&1; }
 # defaire <nom> <commande> : le geste change bien la barre, puis elle revient.
 defaire() {
   local vu=non

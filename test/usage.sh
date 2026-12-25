@@ -13,12 +13,12 @@ pendant_session() {
   ouvrir $f; attendre $f; photo 2-documents
   adresse=$(champ $f .address); taille=$(champ $f '.size[0]')
   verifier "Documents s'ouvre en grand" "(( $taille > 900 ))"
-  hyprctl eval "siiimple.agrandir(\"$adresse\")" >/sortie/agrandir.txt; sleep 1
+  hyprctl eval "fastoche.agrandir(\"$adresse\")" >/sortie/agrandir.txt; sleep 1
   verifier "le bouton vert réduit" "(( $(champ $f '.size[0]') < $taille ))"
   photo 3-reduite
-  hyprctl eval "siiimple.agrandir(\"$adresse\")" >/dev/null; sleep 1
+  hyprctl eval "fastoche.agrandir(\"$adresse\")" >/dev/null; sleep 1
   verifier "puis agrandit" "(( $(champ $f '.size[0]') == $taille ))"
-  ~/.config/siiimple/bin/siiimple-accueil; sleep 1
+  ~/.config/fastoche/bin/fastoche-accueil; sleep 1
   verifier "Accueil range les fenêtres" "[[ '$(champ $f .workspace.name)' == special:minimized ]]"
   ouvrir $f; sleep 1.5
   verifier "rouvrir ramène la même fenêtre" "[[ '$(hyprctl clients -j | jq '[.[]|select(.class=="org.gnome.Nautilus")]|length')' == 1 && '$(champ $f .workspace.id)' == 1 ]]"

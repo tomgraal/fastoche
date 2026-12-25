@@ -1,6 +1,6 @@
 #!/bin/bash
-# Affiche un panneau de l'écran d'accueil : siiimple-panneau <cible> <fonction> [argument]
-quickshell ipc -p "$HOME/.config/siiimple/accueil" call "$@" || exit
+# Affiche un panneau de l'écran d'accueil : fastoche-panneau <cible> <fonction> [argument]
+quickshell ipc -p "$HOME/.config/fastoche/accueil" call "$@" || exit
 # Lancé depuis le dock, Omarchy attend une fenêtre qui ne viendra pas, et affiche
 # au bout de deux secondes « Lancement de… » par-dessus le panneau : on l'écarte.
 sleep 1.8

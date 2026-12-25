@@ -1,10 +1,10 @@
-# Retire siiimple et vérifie que le bureau d'avant revient à l'identique.
+# Retire fastoche et vérifie que le bureau d'avant revient à l'identique.
 source /projet/test/commun.sh
 
 pendant_session() {
   /projet/installer.sh --sans-root >/sortie/reinstallation.log 2>&1
   verifier "réinstaller par-dessus" "(( $? == 0 ))"
-  verifier "un seul bloc dans hyprland.lua" "(( $(grep -c siiimple-debut ~/.config/hypr/hyprland.lua) == 2 ))"
+  verifier "un seul bloc dans hyprland.lua" "(( $(grep -c fastoche-debut ~/.config/hypr/hyprland.lua) == 2 ))"
   sleep 1
   /projet/desinstaller.sh >/sortie/desinstallation.log 2>&1
   verifier "désinstallation" "(( $? == 0 ))"

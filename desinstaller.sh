@@ -1,5 +1,5 @@
 #!/bin/bash
-# Retire siiimple et remet le bureau tel qu'il était avant installer.sh.
+# Retire fastoche et remet le bureau tel qu'il était avant installer.sh.
 # Les paquets ajoutés (Shotwell, Nautilus…) et la langue restent en place.
 set -euo pipefail
 
@@ -7,10 +7,10 @@ ici=$(cd "$(dirname "$0")" && pwd)
 source "$ici/lib/commun.sh"
 
 ((EUID != 0)) || erreur "lancez ce script avec le compte concerné, pas en root."
-[[ -d $AVANT/maison ]] || erreur "aucune sauvegarde dans $AVANT : siiimple n'est pas installé."
+[[ -d $AVANT/maison ]] || erreur "aucune sauvegarde dans $AVANT : fastoche n'est pas installé."
 
 etape "Retour au bureau d'avant"
-# L'accueil d'abord : il remettrait la barre de siiimple.
+# L'accueil d'abord : il remettrait la barre de fastoche.
 pkill -f "quickshell -n -p $CONFIG/accueil" 2>/dev/null || true
 # L'état actuel est archivé, pas effacé : une application ajoutée depuis
 # l'installation s'y retrouve.
@@ -31,7 +31,7 @@ if [[ -f $AVANT/dossiers ]]; then
   done <"$AVANT/dossiers"
 fi
 
-rm -rf -- "$PLUGIN" "$ICONES"/siiimple-*.svg
+rm -rf -- "$PLUGIN" "$ICONES"/fastoche-*.svg
 
 [[ ! -s $AVANT/texte-gtk ]] ||
   gsettings set org.gnome.desktop.interface text-scaling-factor "$(<"$AVANT/texte-gtk")" 2>/dev/null || true
@@ -43,10 +43,12 @@ omarchy-theme-set "${theme:-tokyo-night}"
 rm -rf -- "$THEME"
 
 for dossier in "${REGLES_NAVIGATEUR[@]}"; do
-  [[ ! -f $dossier/siiimple.json ]] || sudo rm -f "$dossier/siiimple.json"
+  [[ ! -f $dossier/fastoche.json ]] || sudo rm -f "$dossier/fastoche.json"
 done
 
-mv "$CONFIG" "$archive/siiimple"
+[[ ! -d /usr/local/share/fastoche ]] || sudo "$ici/demarrage/fastoche-demarrage" retirer
+
+mv "$CONFIG" "$archive/fastoche"
 [[ ! -d $FONDS ]] || mv "$FONDS" "$archive/fonds"
 mv "$AVANT" "$archive/sauvegarde-restauree"
 if dans_la_session; then hyprctl reload >/dev/null; fi

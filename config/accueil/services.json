@@ -1,12 +1,12 @@
 [
-  {"id": "siiimple-ameli", "nom": "Sécurité sociale", "detail": "Remboursements", "icone": "sante", "url": "https://www.ameli.fr/"},
-  {"id": "siiimple-espace-sante", "nom": "Mon espace santé", "detail": "Ordonnances, résultats", "icone": "dossier", "url": "https://www.monespacesante.fr/"},
-  {"id": "siiimple-retraite", "nom": "Retraite", "detail": "Tous vos régimes", "icone": "retraite", "url": "https://www.info-retraite.fr/"},
-  {"id": "siiimple-impots", "nom": "Impôts", "detail": "Déclarer, payer", "icone": "impots", "url": "https://www.impots.gouv.fr/accueil"},
-  {"id": "siiimple-ants", "nom": "Papiers d'identité", "detail": "Carte, passeport, permis", "icone": "identite", "url": "https://ants.gouv.fr/"},
-  {"id": "siiimple-immatriculation", "nom": "Immatriculation", "detail": "Carte grise, vente", "icone": "voiture", "url": "https://immatriculation.ants.gouv.fr/"},
-  {"id": "siiimple-service-public", "nom": "Service Public", "detail": "Toutes les démarches", "icone": "services", "url": "https://www.service-public.gouv.fr/"},
-  {"id": "siiimple-caf", "nom": "CAF", "detail": "Aides et allocations", "icone": "caf", "url": "https://www.caf.fr/"},
-  {"id": "siiimple-amendes", "nom": "Amendes", "detail": "Le vrai site pour payer", "icone": "amendes", "url": "https://www.amendes.gouv.fr/"},
-  {"id": "siiimple-france-travail", "nom": "France Travail", "detail": "Emploi, chômage", "icone": "travail", "url": "https://www.francetravail.fr/"}
+  {"id": "fastoche-ameli", "nom": "Sécurité sociale", "detail": "Remboursements", "icone": "sante", "url": "https://www.ameli.fr/"},
+  {"id": "fastoche-espace-sante", "nom": "Mon espace santé", "detail": "Ordonnances, résultats", "icone": "dossier", "url": "https://www.monespacesante.fr/"},
+  {"id": "fastoche-retraite", "nom": "Retraite", "detail": "Tous vos régimes", "icone": "retraite", "url": "https://www.info-retraite.fr/"},
+  {"id": "fastoche-impots", "nom": "Impôts", "detail": "Déclarer, payer", "icone": "impots", "url": "https://www.impots.gouv.fr/accueil"},
+  {"id": "fastoche-ants", "nom": "Papiers d'identité", "detail": "Carte, passeport, permis", "icone": "identite", "url": "https://ants.gouv.fr/"},
+  {"id": "fastoche-immatriculation", "nom": "Immatriculation", "detail": "Carte grise, vente", "icone": "voiture", "url": "https://immatriculation.ants.gouv.fr/"},
+  {"id": "fastoche-service-public", "nom": "Service Public", "detail": "Toutes les démarches", "icone": "services", "url": "https://www.service-public.gouv.fr/"},
+  {"id": "fastoche-caf", "nom": "CAF", "detail": "Aides et allocations", "icone": "caf", "url": "https://www.caf.fr/"},
+  {"id": "fastoche-amendes", "nom": "Amendes", "detail": "Le vrai site pour payer", "icone": "amendes", "url": "https://www.amendes.gouv.fr/"},
+  {"id": "fastoche-france-travail", "nom": "France Travail", "detail": "Emploi, chômage", "icone": "travail", "url": "https://www.francetravail.fr/"}
 ]

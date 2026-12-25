@@ -25,7 +25,7 @@ Scope {
 
     Panneau {
       id: fenetre
-      WlrLayershell.namespace: "siiimple-services"
+      WlrLayershell.namespace: "fastoche-services"
       titre: "Quel service voulez-vous ouvrir ?"
       sousTitre: "Ces boutons ouvrent toujours les vrais sites officiels."
 
@@ -44,7 +44,7 @@ Scope {
             detail: modelData.detail
             onClic: {
               choix.ouvert = false
-              Quickshell.execDetached([Quickshell.shellPath("../bin/siiimple-ouvrir"), modelData.id])
+              Quickshell.execDetached([Quickshell.shellPath("../bin/fastoche-ouvrir"), modelData.id])
             }
           }
         }

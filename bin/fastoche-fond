@@ -1,12 +1,12 @@
 #!/bin/bash
 # Le fond d'écran.
 #
-#   siiimple-fond liste            ceux de siiimple puis les photos récentes, en JSON
-#   siiimple-fond mettre <image>   en fait le fond d'écran
+#   fastoche-fond liste            ceux de fastoche puis les photos récentes, en JSON
+#   fastoche-fond mettre <image>   en fait le fond d'écran
 set -euo pipefail
 
 actuel=$HOME/.local/state/omarchy/current
-personnels=$HOME/.config/omarchy/backgrounds/siiimple
+personnels=$HOME/.config/omarchy/backgrounds/fastoche
 
 case ${1:-} in
   liste)

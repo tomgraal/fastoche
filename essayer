@@ -1,5 +1,5 @@
 #!/bin/bash
-# Ouvre le bureau de siiimple dans une fenêtre, sans rien installer. Tout ce qui
+# Ouvre le bureau de fastoche dans une fenêtre, sans rien installer. Tout ce qui
 # s'y passe est oublié à la fermeture. « Éteindre » et « Redémarrer » n'y ont
 # aucun effet. Il n'y a ni son ni Wi-Fi à l'intérieur, mais Internet marche.
 set -euo pipefail
