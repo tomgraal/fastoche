@@ -21,6 +21,24 @@ ShellRoot {
   // L'éphéméride : la fête du jour, et la météo rafraîchie toutes les demi-heures.
   property var saints: ({})
   property var meteo: ({})
+  property var dictons: ({})
+  FileView {
+    path: Quickshell.shellPath("dictons.json")
+    onLoaded: racine.dictons = JSON.parse(text())
+  }
+  // Le dicton du jour : celui de la date s'il y en a un, parfois celui du mois,
+  // sinon un proverbe qui change chaque jour.
+  readonly property string dicton: {
+    const d = racine.maintenant
+    if (!racine.dictons.tous) return ""
+    const jour = Qt.formatDate(d, "MM-dd")
+    if (racine.dictons.jours[jour]) return racine.dictons.jours[jour]
+    const rang = Math.floor((d - new Date(d.getFullYear(), 0, 1)) / 86400000)
+    const duMois = racine.dictons.mois[Qt.formatDate(d, "MM")]
+    if (duMois && rang % 4 === 0) return duMois[(rang / 4) % duMois.length]
+    const tous = racine.dictons.tous
+    return tous[(rang + 7 * d.getFullYear()) % tous.length]
+  }
   FileView {
     path: Quickshell.shellPath("saints.json")
     onLoaded: racine.saints = JSON.parse(text())
@@ -178,6 +196,20 @@ ShellRoot {
             maintenant: racine.maintenant
             meteo: racine.meteo
             saints: racine.saints
+          }
+
+          Text {
+            visible: racine.dicton !== ""
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.min(implicitWidth, 860 * ecran.u)
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            text: "« " + racine.dicton + " »"
+            textFormat: Text.PlainText
+            font.family: "Adwaita Sans"
+            font.pixelSize: 19 * ecran.u
+            font.italic: true
+            color: "#4a4a4e"
           }
 
           Grid {

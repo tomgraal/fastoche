@@ -5,6 +5,7 @@ meteo=~/.cache/fastoche/meteo.json
 
 pendant_session() {
   hyprctl dismissnotify >/dev/null
+  verifier "des dictons pour tous les jours" "jq -e '(.tous | length) > 60 and (.jours | keys | all(test(\"^[01][0-9]-[0-3][0-9]$\")))' ~/.config/fastoche/accueil/dictons.json >/dev/null"
   verifier "un saint pour chaque jour de l'année" "[[ \$(jq length ~/.config/fastoche/accueil/saints.json) == 366 ]]"
   # L'accueil lance le script en s'ouvrant ; le lieu est deviné d'après la connexion.
   for _ in {1..30}; do [[ -s $meteo ]] && break; sleep 0.5; done

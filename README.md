@@ -37,7 +37,7 @@ Fastoche part de ces usages-là et retire tout le reste de la vue :
 ## Ce qui change
 
 - **Écran d'accueil** : Internet, Courrier, Banque, Impôts, Services publics, Facebook, YouTube, Photos, Documents, chacun avec son nom. Le même ensemble se retrouve dans le dock, toujours visible en bas.
-- **Éphéméride** : sous « Bonjour », trois cartes : la météo du jour (« Pensez au parapluie » quand la pluie est probable), la fête du jour (« Bonne fête aux Étienne », Noël, le 14 Juillet…) et les heures de lever et de coucher du soleil, avec « Les jours rallongent » ou « raccourcissent » ([détails](#léphéméride)).
+- **Éphéméride** : sous « Bonjour », un dicton du jour et trois cartes : la météo du jour (« Pensez au parapluie » quand la pluie est probable), la fête du jour (« Bonne fête aux Étienne », Noël, le 14 Juillet…) et les heures de lever et de coucher du soleil, avec « Les jours rallongent » ou « raccourcissent » ([détails](#léphéméride)).
 - **Fenêtres** : elles s'ouvrent en grand, avec trois boutons à gauche (× fermer, − ranger dans le dock, + agrandir ou réduire).
 - **Photos** : celles du dossier Images y apparaissent toutes seules, sans rien importer.
 - **Fermer l'accueil** : son bouton rouge laisse voir le fond d'écran ; `Accueil`, en haut à gauche, le ramène.
@@ -65,6 +65,11 @@ En haut de l'écran d'accueil, trois cartes changent chaque jour :
 - **La météo** : la température, le temps en un ou deux mots (« Ciel dégagé », « Averses »…), le minimum et le maximum de la journée. Si la pluie est probable à plus de 60 %, la carte dit « Pensez au parapluie ». La nuit, un ciel dégagé montre une lune.
 - **La fête du jour** : le prénom du calendrier (`config/accueil/saints.json`, 366 jours) et les jours fériés ou à part (Bonne année, Chandeleur, Fête de la musique, 14 Juillet, Toussaint, 11 Novembre, Noël…).
 - **Le soleil** : l'heure du lever et celle du coucher, et si les jours rallongent ou raccourcissent.
+
+Dessous, en italique, **le dicton du jour** (`config/accueil/dictons.json`) : celui de la
+date quand il y en a un de connu (« À la Sainte-Catherine, tout bois prend racine », « Quand
+il pleut à la Saint-Médard… », « Noël au balcon, Pâques au tison »), parfois celui du mois
+(« En avril, ne te découvre pas d'un fil »), sinon un proverbe qui change chaque jour.
 
 La météo vient d'[Open-Meteo](https://open-meteo.com), gratuit et sans compte. Elle est
 rafraîchie toutes les demi-heures par `bin/fastoche-meteo`. Le lieu est, dans l'ordre :

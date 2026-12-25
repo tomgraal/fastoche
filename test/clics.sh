@@ -10,7 +10,7 @@ pendant_session() {
   cliquer 1700 700; sleep 0.4
   cliquer 145 22; cliquer 200 108; sleep 1.5; photo 8b-applications
   cliquer 30 900; sleep 0.6
-  cliquer 1290 672; attendre $f; photo 7b-ouvert
+  cliquer 1290 772; attendre $f; photo 7b-ouvert
   verifier "clic sur Documents dans l'accueil" "[[ '$(champ $f .workspace.id)' == 1 ]]"
   taille=$(champ $f '.size[0]')
   cliquer 132 78; sleep 1
