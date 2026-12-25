@@ -32,18 +32,19 @@ BarWidget {
   // L'aide à distance : fermee, ouverte (on peut entrer) ou connectee (on regarde).
   property string distance: "fermee"
   readonly property string aideur: root.contact.nom || "La personne qui vous aide"
-  // L'adresse Tailscale, demandée à chaque ouverture de la page ; vide s'il n'y en a pas.
-  property string adresse: ""
-  property bool cherche: false
-  function montrerDistance() {
-    root.page = "distance"
-    root.cherche = true
-    lireAdresse.running = true
+  // Le code à donner une seule fois, pendant la préparation.
+  property var code: ({})
+  FileView {
+    path: Quickshell.env("HOME") + "/.local/state/fastoche/code.json"
+    printErrors: false
+    watchChanges: true
+    onFileChanged: reload()
+    onLoaded: { try { root.code = JSON.parse(text()) } catch (e) { root.code = {} } root.demande = false }
   }
-  Process {
-    id: lireAdresse
-    command: [root.dossier + "/bin/fastoche-distance", "adresse"]
-    stdout: StdioCollector { onStreamFinished: { root.adresse = text.trim(); root.cherche = false } }
+  property bool demande: false
+  function preparer() {
+    root.demande = true
+    root.bar.run(root.dossier + "/bin/fastoche-distance preparer")
   }
   function regler(action) { root.lancer(root.dossier + "/bin/fastoche-distance " + action) }
   FileView {
@@ -168,7 +169,7 @@ BarWidget {
         fontFamily: "Adwaita Sans"
         fontSize: Style.font.title
         verticalPadding: Style.space(9)
-        onClicked: root.montrerDistance()
+        onClicked: root.page = "distance"
       }
       Button {
         width: parent.width
@@ -200,39 +201,31 @@ BarWidget {
         width: parent.width
         wrapMode: Text.WordWrap
         textFormat: Text.PlainText
-        text: root.adresse ? "L'adresse de cet ordinateur :" : root.cherche ? "Recherche de l'adresse…"
-          : root.contact.distance === true ? "Sans adresse : l'ordinateur n'est pas sur Internet, ou plus relié à Tailscale."
-          : "Cet ordinateur n'a pas encore d'adresse."
+        text: root.contact.distance === true ? (root.distance === "fermee"
+            ? "Vous êtes au téléphone avec " + root.aideur.replace(/^La/, "la") + " ? Cliquez ci-dessous. Sans ce clic, personne ne peut entrer."
+            : root.aideur + (root.distance === "connectee" ? " voit votre écran." : " peut se connecter."))
+          : root.code.code ? "Donnez ce code à " + root.aideur.replace(/^La/, "la") + ", et à personne d'autre :"
+          : root.code.erreur ? root.code.erreur
+          : root.demande ? "Un instant…"
+          : "À préparer une seule fois, avec " + root.aideur.replace(/^La/, "la") + ". Il n'y a pas de compte à créer."
         color: Commons.Color.popups.text
         font.family: "Adwaita Sans"
         font.pixelSize: Style.font.body
       }
-      // Réduite s'il le faut : elle doit rester entière, sur une ligne.
+      // Réduit s'il le faut : il doit rester entier, sur une ligne.
       Text {
-        visible: root.adresse !== ""
+        visible: root.contact.distance !== true && !!root.code.code
         width: parent.width
         fontSizeMode: Text.HorizontalFit
         minimumPixelSize: Style.font.body
         textFormat: Text.PlainText
-        text: root.adresse
+        text: root.code.code || ""
         color: Commons.Color.accent
         font.family: "Adwaita Sans"
         font.pixelSize: Style.font.displayLarge
       }
-      Text {
-        visible: root.distance === "fermee" && (root.adresse !== "" || root.contact.distance !== true)
-        width: parent.width
-        wrapMode: Text.WordWrap
-        textFormat: Text.PlainText
-        text: root.contact.distance === true
-          ? "Donnez-la à " + root.aideur + ", puis cliquez ci-dessous. Sans ce clic, personne ne peut entrer."
-          : "À préparer une seule fois, avec " + (root.contact.nom || "la personne qui vous aide") + " à côté de vous :"
-        color: Commons.Color.popups.text
-        font.family: "Adwaita Sans"
-        font.pixelSize: Style.font.body
-      }
       Button {
-        visible: root.contact.distance !== true
+        visible: root.contact.distance !== true && !root.code.code && !root.demande
         width: parent.width
         text: "Préparer cet ordinateur"
         bordered: true
@@ -240,7 +233,7 @@ BarWidget {
         fontFamily: "Adwaita Sans"
         fontSize: Style.font.title
         verticalPadding: Style.space(9)
-        onClicked: root.regler("preparer")
+        onClicked: root.preparer()
       }
       Button {
         visible: root.contact.distance === true

@@ -1,5 +1,11 @@
 #!/bin/bash
 # Pas de systemd dans le bac à sable : la commande est lancée en arrière-plan,
-# comme le fait Omarchy pour ouvrir le navigateur.
-while [[ ${1:-} == -* ]]; do [[ $1 == -- ]] && { shift; break; }; shift; done
+# comme le fait Omarchy pour ouvrir le navigateur. Un nom permet de l'arrêter.
+unite=
+while [[ ${1:-} == -* ]]; do
+  [[ $1 == -- ]] && { shift; break; }
+  [[ $1 != --unit=* ]] || unite=${1#--unit=}
+  shift
+done
 setsid "$@" >/dev/null 2>&1 &
+[[ -z $unite ]] || echo $! >"/tmp/unite-$unite"

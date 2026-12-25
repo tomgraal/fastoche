@@ -1,37 +1,115 @@
 #!/bin/bash
 # L'aide à distance, fermée tant qu'ils ne l'ouvrent pas eux-mêmes.
 #
-#   fastoche-distance ouvrir   laisse entrer la personne qui aide, pendant deux heures
-#   fastoche-distance fermer   ferme, et coupe la connexion en cours
-#   fastoche-distance adresse  l'adresse Tailscale à donner à la personne qui aide
-#   fastoche-distance preparer relie cet ordinateur au vôtre, dans un terminal
-#   fastoche-distance entrer   appelé par sshd pour la clé de cette personne : vérifie
-#                              que c'est ouvert, et ne sait lancer que gliff-server
+#   fastoche-distance preparer  affiche un code, à donner une seule fois à la personne qui aide
+#   fastoche-distance annuler   retire ce code
+#   fastoche-distance ouvrir    laisse entrer cette personne, pendant deux heures
+#   fastoche-distance fermer    ferme, et coupe la connexion en cours
+#   fastoche-distance oublier   ne reconnaît plus personne
+#
+# Rien ne tourne tant que c'est fermé. Ouvert, un serveur SSH à part, sans droits
+# particuliers, n'écoute que cet ordinateur ; dumbpipe lui amène la connexion ; il ne
+# connaît qu'une clé, et ne sait lancer que « entrer », donc gliff-server.
 #
 # La barre et l'accueil lisent distance.json : {"etat": fermee|ouverte|connectee, "fin": secondes}
+# et code.json : {"code": "…", "erreur": "…"}
+source "$(dirname "$(realpath "$0")")/../lib/distance.sh"
+moi=$(realpath "$0")
+dossier=$HOME/.config/fastoche/aideur
+aide=$HOME/.config/fastoche/aide.json
 etat=$HOME/.local/state/fastoche/distance.json
+code_json=${etat%/*}/code.json
+port=48222
 mkdir -p "${etat%/*}"
 
-ecrire() { # <etat> <fin>
+poser() { # <fichier> <contenu> : d'un coup, lisible par eux seuls
   local neuf
-  neuf=$(mktemp "$etat.XXXXXX") && printf '{"etat":"%s","fin":%d}\n' "$1" "$2" >"$neuf" && mv "$neuf" "$etat"
+  neuf=$(mktemp "$1.XXXXXX") && printf '%s\n' "$2" >"$neuf" && mv "$neuf" "$1"
 }
+ecrire() { poser "$etat" "{\"etat\":\"$1\",\"fin\":$2}"; }
+montrer() { poser "$code_json" "{\"code\":\"$1\",\"erreur\":\"${2:-}\"}"; } # <code> [erreur]
+bouton() { poser "$aide" "$(jq --argjson d "$1" '.distance = $d' "$aide")"; }
 fin() { local f; f=$(jq -r '.fin // 0' "$etat" 2>/dev/null); [[ $f =~ ^[0-9]+$ ]] && echo "$f" || echo 0; }
 ouverte() { (($(fin) > $(date +%s))); }
 refuser() { echo "Fastoche : $1" >&2; logger -t fastoche-distance "refusé : $1" 2>/dev/null; exit 1; }
+# service <nom> <durée> <commande> : systemd arrête tout ce qui en est issu, à l'heure dite au plus tard.
+service() {
+  systemctl --user stop "fastoche-$1.service" 2>/dev/null
+  systemd-run --user --quiet --collect "--unit=fastoche-$1" "--property=RuntimeMaxSec=$2" -- "$moi" "$3"
+}
 
 case ${1:-} in
-  ouvrir) ecrire ouverte $(($(date +%s) + 7200)) ;;
+  preparer) montrer ""; service code 900 coder ;;
+  annuler) systemctl --user stop fastoche-code.service 2>/dev/null; montrer "" ;;
+  coder)
+    trap 'montrer ""; kill $(jobs -p) 2>/dev/null; exit' TERM INT
+    poser_dumbpipe || { montrer "" "Internet ne répond pas. Vérifiez la connexion, puis recommencez."; exit 1; }
+    mkdir -p "$dossier"; chmod 700 "$dossier"
+    [[ -s $dossier/identite ]] || (umask 077; openssl rand -hex 32 >"$dossier/identite")
+    [[ -s $dossier/hote ]] || ssh-keygen -q -t ed25519 -N "" -C fastoche -f "$dossier/hote"
+    code=""
+    while ((${#code} < 12)); do code+=$(tr -dc 0-9 </dev/urandom | head -c 1); done
+    deriver "$code" || { montrer "" "La préparation a échoué."; exit 1; }
+    montrer "${code:0:3} ${code:3:3} ${code:6:3} ${code:9:3}"
+    reponse="fastoche1 $(id -un) $(identifiant "$(<"$dossier/identite")") $(cut -d' ' -f1,2 "$dossier/hote.pub")"
+    limite=$((SECONDS + 890))
+    while ((SECONDS < limite)); do
+      # En arrière-plan : « annuler » doit pouvoir interrompre l'attente.
+      IROH_SECRET=$SECRET "$DUMBPIPE" listen <<<"$reponse" 2>/dev/null > >(head -c 2000 >"$dossier/recu") &
+      wait $!
+      sleep 0.3
+      read -r version preuve genre cle _ <"$dossier/recu"
+      rm -f "$dossier/recu"
+      # L'adresse provisoire n'est pas secrète, le code si : sans preuve, on attend encore.
+      if [[ $version == fastoche1 && $genre == ssh-ed25519 && $cle =~ ^[A-Za-z0-9+/=]+$ &&
+        $preuve == "$(signer "$genre $cle")" ]]; then
+        poser "$dossier/autorise" "restrict $genre $cle"
+        bouton true
+        montrer ""
+        exit
+      fi
+      sleep 1
+    done
+    montrer "" "Le code n'est plus valable. Recommencez." ;;
+  ouvrir)
+    [[ -s $dossier/autorise ]] || refuser "personne n'est encore reconnu : « preparer » d'abord."
+    ecrire ouverte $(($(date +%s) + 7200))
+    service distance 7200 servir ;;
+  servir)
+    poser_dumbpipe || { ecrire fermee 0; exit 1; }
+    cat >"$dossier/sshd.conf" <<FIN
+ListenAddress 127.0.0.1:$port
+HostKey "$dossier/hote"
+PidFile none
+AuthorizedKeysFile "$dossier/autorise"
+StrictModes no
+AuthenticationMethods publickey
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM no
+DisableForwarding yes
+PermitTTY no
+PermitUserRC no
+ForceCommand HOME="$HOME" "$moi" entrer
+FIN
+    /usr/bin/sshd -D -f "$dossier/sshd.conf" &
+    while ouverte; do
+      IROH_SECRET=$(<"$dossier/identite") "$DUMBPIPE" listen-tcp --host "127.0.0.1:$port" >/dev/null 2>&1
+      sleep 2
+    done ;;
   fermer)
     ecrire fermee 0
+    [[ -e $code_json ]] || montrer ""
+    systemctl --user stop fastoche-distance.service 2>/dev/null
     pkill -u "$(id -u)" -x gliff-server || true ;;
-  adresse)
-    # Rien si Tailscale est absent ou déconnecté.
-    ip=$(timeout 5 tailscale ip -4 2>/dev/null | head -1)
-    [[ $ip =~ ^100\.[0-9.]+$ ]] && echo "$(id -un)@$ip" ;;
-  preparer) exec omarchy-launch-floating-terminal-with-presentation '~/.config/fastoche/aide-a-distance.sh' ;;
+  oublier)
+    "$moi" annuler; "$moi" fermer
+    rm -rf -- "$dossier"
+    bouton false ;;
   entrer)
     ouverte || refuser "l'accès n'est pas ouvert. Demandez-leur : Menu, « J'ai besoin d'aide », « Prise en main à distance »."
+    # Ce que sshd ne transmet pas, et sans quoi gliff-server ne trouve pas leur bureau.
+    export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
     # La demande est lue mot à mot, jamais exécutée telle quelle.
     read -ra mots <<<"${SSH_ORIGINAL_COMMAND:-}"
     [[ ${mots[0]:-} == gliff-server ]] || refuser "seul le partage d'écran est permis."
@@ -55,5 +133,5 @@ case ${1:-} in
     wait "$serveur"; code=$?
     if ouverte && ! pgrep -u "$(id -u)" -x gliff-server >/dev/null; then ecrire ouverte "$(fin)"; fi
     exit "$code" ;;
-  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

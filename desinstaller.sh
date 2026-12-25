@@ -9,8 +9,9 @@ source "$ici/lib/commun.sh"
 ((EUID != 0)) || erreur "lancez ce script avec le compte concerné, pas en root."
 [[ -d $AVANT/maison ]] || erreur "aucune sauvegarde dans $AVANT : fastoche n'est pas installé."
 
-[[ ! -f $CONFIG/distance ]] || "$ici/aide-a-distance.sh" retirer
-if [[ -f $ETAT/tailscale ]]; then sudo systemctl disable --now tailscaled.service; rm "$ETAT/tailscale"; fi
+# Plus personne ne peut entrer, même si cette sauvegarde est remise un jour.
+[[ ! -x $CONFIG/bin/fastoche-distance ]] || "$CONFIG/bin/fastoche-distance" oublier
+rm -rf -- "$HOME/.local/share/fastoche"
 
 etape "Retour au bureau d'avant"
 # L'accueil d'abord : il remettrait la barre de fastoche.

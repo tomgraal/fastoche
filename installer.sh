@@ -61,8 +61,10 @@ done
 if $racine_ok; then
   etape "Paquets"
   # gvfs-gphoto2 et gvfs-afc : les photos des iPhone. ipp-usb : les imprimantes USB sans pilote.
-  omarchy-pkg-add nautilus shotwell adwaita-fonts gvfs-gphoto2 gvfs-afc ipp-usb system-config-printer
-  poser_tailscale
+  omarchy-pkg-add nautilus shotwell adwaita-fonts gvfs-gphoto2 gvfs-afc ipp-usb system-config-printer openssh gliff
+  (source "$ici/lib/distance.sh"; poser_dumbpipe) || echo "  dumbpipe non téléchargé : il le sera à la première aide à distance." >&2
+  # Une version précédente installait Tailscale.
+  if [[ -f $ETAT/tailscale ]]; then sudo systemctl disable --now tailscaled.service || true; rm "$ETAT/tailscale"; fi
   if [[ $(omarchy-language) != fr ]]; then
     etape "Langue française"
     omarchy-language fr
@@ -84,12 +86,12 @@ franciser_dossiers
 # Fichiers de fastoche ------------------------------------------------------------
 
 etape "Fichiers"
-rm -rf -- "$CONFIG/icones" "$CONFIG/accueil" "$CONFIG/bin" "$CONFIG/lib"
-cp -r "$ici/config/icones" "$ici/config/accueil" "$ici/bin" "$ici/lib" "$ici/aide-a-distance.sh" "$CONFIG/"
+rm -rf -- "$CONFIG/icones" "$CONFIG/accueil" "$CONFIG/bin" "$CONFIG/lib" "$CONFIG/aide-a-distance.sh"
+cp -r "$ici/config/icones" "$ici/config/accueil" "$ici/bin" "$ici/lib" "$CONFIG/"
 cp "$ici/config/avant.lua" "$CONFIG/"
 sed "s/@DOCK@/$((TEXTE * 51 / 12 + 8))/" "$ici/config/apres.lua" >"$CONFIG/apres.lua"
 jq -n --arg nom "$AIDE_NOM" --arg telephone "$AIDE_TELEPHONE" \
-  --argjson distance "$([[ -f $CONFIG/distance ]] && echo true || echo false)" '$ARGS.named' >"$CONFIG/aide.json"
+  --argjson distance "$([[ -s $CONFIG/aideur/autorise ]] && echo true || echo false)" '$ARGS.named' >"$CONFIG/aide.json"
 
 rm -rf -- "$PLUGIN" "$THEME"
 mkdir -p "$(dirname "$PLUGIN")" "$(dirname "$THEME")"
@@ -199,14 +201,7 @@ if dans_la_session; then
   [[ -z $problemes ]] || printf 'Hyprland signale :\n%s\n' "$problemes" >&2
 fi
 
-# Le fichier doit exister pour que la barre le surveille.
+# Les fichiers doivent exister pour que la barre les surveille.
 "$CONFIG/bin/fastoche-distance" fermer
-if $racine_ok && [[ -t 0 && ! -f $CONFIG/distance ]]; then
-  etape "Aide à distance"
-  read -rp "Pouvoir voir et commander cet ordinateur depuis le vôtre, quand ils le demandent ? [O/n] " reponse
-  if [[ $reponse != [nN]* ]]; then
-    "$ici/aide-a-distance.sh" || echo "  Pas terminé : Menu > J'ai besoin d'aide > Prise en main à distance permet de reprendre." >&2
-  fi
-fi
 
 etape "C'est prêt. Redémarrez l'ordinateur pour tout voir en place."

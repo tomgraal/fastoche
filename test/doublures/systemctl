@@ -1,3 +1,9 @@
 #!/bin/bash
-# Neutralisé dans le bac à sable.
+# Neutralisé dans le bac à sable, sauf pour arrêter ce que systemd-run y a lancé.
 echo "systemctl $*" >>/sortie/appels.log
+f=/tmp/unite-${3%.service}
+if [[ ${1:-} == --user && ${2:-} == stop && -f $f ]]; then
+  kill -- "-$(<"$f")" 2>/dev/null
+  rm -f "$f"
+fi
+exit 0

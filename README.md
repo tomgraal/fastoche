@@ -53,29 +53,27 @@ Pour revenir au bureau d'avant : `./desinstaller.sh`.
 
 ## Aider à distance
 
-Votre ordinateur doit aussi être sous Omarchy. À préparer une fois, avec les deux
-ordinateurs à côté :
+Votre ordinateur doit aussi être sous Omarchy. Aucun compte à créer, ni chez eux ni chez
+vous. À préparer une seule fois, à côté d'eux ou au téléphone :
 
-1. sur le vôtre : `omarchy install service tailscale` (gratuit ; il relie les deux
-   ordinateurs par Internet sans rien ouvrir sur la box), et ce dépôt ;
-2. sur le leur : répondre oui à la fin de l'installation, ou plus tard `Menu` > « J'ai
-   besoin d'aide » > « Prise en main à distance » > « Préparer cet ordinateur ». La page de
-   connexion de Tailscale s'ouvre : mettez-y le même compte que chez vous ;
-3. sur le vôtre : la commande qu'il affiche, `./aider.sh compte@ordinateur`.
+1. sur le leur : `Menu` > « J'ai besoin d'aide » > « Prise en main à distance » >
+   « Préparer cet ordinateur ». Un code de douze chiffres s'affiche, valable un quart d'heure ;
+2. sur le vôtre, dans une copie de ce dépôt : `./aider.sh`, et tapez ce code.
 
-Ensuite, quand ils appellent : ils cliquent sur `Menu` > « J'ai besoin d'aide » >
-« Prise en main à distance » (l'adresse à vous donner s'y affiche) > « Laisser … prendre
-la main », et vous ouvrez l'application
-« Remote Omarchy » avec cette adresse (ou `./aider.sh compte@ordinateur`). Leur écran
-s'ouvre dans une fenêtre, avec la souris et le clavier.
+Ensuite, quand ils appellent : au même endroit, ils cliquent sur « Laisser … prendre la
+main », et vous ouvrez l'application « Aider … » créée chez vous. Leur écran s'ouvre dans
+une fenêtre, avec la souris et le clavier.
 
-- Fermé par défaut, et de nouveau fermé au bout de deux heures ou au redémarrage.
-- Seule votre clé peut entrer, seulement par Tailscale, et seulement pour l'écran.
-- Aucun code à dicter : un faux dépanneur au téléphone ne peut rien en faire.
-- La barre affiche « … voit votre écran — Arrêter » pendant tout ce temps.
+- Rien ne tourne tant qu'ils n'ont pas cliqué ; tout se referme au bout de deux heures ou
+  au redémarrage. La barre affiche « … voit votre écran — Arrêter » pendant tout ce temps.
+- Seul votre ordinateur est reconnu, et seulement pour l'écran. Le code ne sert qu'une
+  fois : ensuite il n'y a plus rien à dicter, donc rien qu'un faux dépanneur puisse obtenir.
+- Pour changer de dépanneur : `~/.config/fastoche/bin/fastoche-distance oublier`.
 
-L'image passe par [gliff](https://github.com/omacom/gliff), fourni avec Omarchy.
-`./aide-a-distance.sh retirer` enlève tout.
+L'image passe par [gliff](https://github.com/omacom/gliff) (« Remote Omarchy »), fourni avec
+Omarchy. [dumbpipe](https://github.com/n0-computer/dumbpipe) relie les deux ordinateurs,
+directement si possible, sinon par les relais publics de son auteur ; tout est chiffré d'un
+bout à l'autre. L'installation télécharge une version précise, dont l'empreinte est vérifiée.
 
 ## Dépanner
 
