@@ -50,7 +50,7 @@ ecrire_lanceurs() {
 case ${1:-} in
   ouvrir)
     [[ $(liste) == "[]" ]] && page=demander || page=mesBanques
-    exec quickshell ipc -p "$dossier/accueil" call banque "$page"
+    exec "$dossier/bin/siiimple-panneau" banque "$page"
     ;;
   ajouter)
     # Seules les banques de la liste vérifiée sont acceptées.

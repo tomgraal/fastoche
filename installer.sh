@@ -131,7 +131,7 @@ while IFS=$'\t' read -r id nom icone url; do
   site "$id" "$nom" "$icone" "$url"
 done < <(jq -r '.[] | [.id, .nom, .icone, .url] | @tsv' "$CONFIG/accueil/services.json")
 printf '%s\n' '[Desktop Entry]' Type=Application "Name=Services publics" Icon=siiimple-services \
-  "Exec=quickshell ipc -p \"$CONFIG/accueil\" call services afficher" >"$APPLIS/siiimple-services.desktop"
+  "Exec=\"$CONFIG/bin/siiimple-panneau\" services afficher" >"$APPLIS/siiimple-services.desktop"
 ajouter siiimple-impots "Impôts" impots
 ajouter siiimple-services "Services publics" services
 site siiimple-facebook "Facebook" facebook https://www.facebook.com/
@@ -142,7 +142,7 @@ renommer org.gnome.Shotwell "Photos" photos
 renommer org.gnome.Nautilus "Documents" documents
 renommer system-config-printer "Imprimantes" imprimante ailleurs
 printf '%s\n' '[Desktop Entry]' Type=Application "Name=Réglages" Icon=siiimple-reglages \
-  "Exec=quickshell ipc -p \"$CONFIG/accueil\" call reglages afficher reglages" >"$APPLIS/siiimple-reglages.desktop"
+  "Exec=\"$CONFIG/bin/siiimple-panneau\" reglages afficher reglages" >"$APPLIS/siiimple-reglages.desktop"
 printf '%s\n' "$accueil" >"$CONFIG/accueil/applis.json"
 
 while read -r partie cle valeur; do shotwell set "$partie" "$cle" "$valeur" || true

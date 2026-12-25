@@ -78,6 +78,7 @@ franciser_dossiers() {
     [[ ! -f $favoris ]] || sed -i "s|^$(favori "$anglais")\b.*|$(favori "$francais")|" "$favoris"
   done < <(printf '%s\n' "${DOSSIERS[@]}")
   printf 'fr_FR\n' >"$HOME/.config/user-dirs.locale"
+  [[ ! -f $favoris ]] || sed -i "\|^$(favori Projects)\\b|d" "$favoris"
   # Les dossiers d'un développeur, et celui-ci : gardés, mais hors de la vue.
   xdg-user-dirs-update --set PROJECTS "$HOME" 2>/dev/null || true
   for anglais in Projects Work siiimple; do

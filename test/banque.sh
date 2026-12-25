@@ -32,12 +32,12 @@ pendant_session() {
   verifier "la banque cliquée s'ouvre" "[[ '$(champ chrome-mabanque.bnpparibas__-Default .workspace.id)' == 1 ]]"
   b=~/.config/siiimple/bin/siiimple-banque
   verifier "une banque hors liste est refusée" "! $b ajouter inconnue"
-  $b ouvrir; sleep 1.5
+  $b ouvrir & sleep 1.5
   cliquer 1047 719; sleep 0.5; photo 3e-retirer
   cliquer 960 506; sleep 1; photo 3f-une-seule
   verifier "retirer" "[[ '$(choisies)' == bnp-paribas && ! -e ~/.local/share/applications/siiimple-banque-societe-generale.desktop ]]"
   verifier "avec une seule, on reste dans l'appli Banque" question
   cliquer 1329 667; sleep 0.5
-  $b ouvrir; sleep 1.5
+  $b ouvrir & sleep 1.5
   verifier "et le bouton y revient, pour en ajouter" question
 }
