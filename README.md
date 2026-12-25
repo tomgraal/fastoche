@@ -36,9 +36,7 @@ installer. Tout est oublié quand on ferme la fenêtre.
 Il faut Omarchy 4.6 ou plus récent, installé en français, avec leur compte ouvert.
 
 ```bash
-command -v gh || omarchy-pkg-add-curated github-cli
-gh auth login        # le dépôt est privé
-gh repo clone tomgraal/siiimple
+git clone https://github.com/tomgraal/siiimple
 cd siiimple
 ./installer.sh
 ```
