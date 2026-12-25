@@ -73,9 +73,14 @@ demandent les droits d'administration.
 
 ## Crédits
 
-Les fonds d'écran viennent de [Wallhaven](https://wallhaven.cc) (9mxqjk, 8x8ppy,
-4375dd, ly8e5l) et appartiennent à leurs auteurs : à remplacer avant de rendre le
-dépôt public. `test/wlr-virtual-pointer-unstable-v1.xml` vient de wlr-protocols.
+Les fonds d'écran sont libres de droits, pris sur Wikimedia Commons et recadrés :
+
+- [le lac](https://commons.wikimedia.org/wiki/File:Stanton_Mountain_reflected_in_Lake_McDonald.jpg) : Glacier National Park, domaine public ;
+- [la plage](https://commons.wikimedia.org/wiki/File:Tropical-beach.jpg) : Brodie Vissers, CC0 ;
+- [la lavande](https://commons.wikimedia.org/wiki/File:Lavender_field_at_La_Seigneurie_de_l%27%C3%8Ele_d%27Orl%C3%A9ans_1.jpg) : Wilfredo Rodríguez, CC0 ;
+- [l'arc-en-ciel](https://commons.wikimedia.org/wiki/File:Rainbow_and_Lone_Tree_North_of_the_Dunes_%2853206856075%29.jpg) : Great Sand Dunes National Park, domaine public.
+
+`test/wlr-virtual-pointer-unstable-v1.xml` vient de wlr-protocols.
 
 ## Note
 
