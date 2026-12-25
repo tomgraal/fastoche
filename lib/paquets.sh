@@ -1,5 +1,4 @@
-# Partagé par essayer et machine-virtuelle : des paquets extraits dans un dossier
-# à part, sans rien installer sur l'ordinateur.
+# Pour ./essayer : des paquets extraits dans un dossier à part, sans rien installer sur l'ordinateur.
 
 CACHE=${XDG_CACHE_HOME:-$HOME/.cache}/fastoche
 
