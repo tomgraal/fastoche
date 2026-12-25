@@ -24,7 +24,7 @@ poser_dumbpipe() {
   curl -fsSL --retry 3 --max-time 120 -o "$travail/a.tar.gz" \
     "https://github.com/n0-computer/dumbpipe/releases/download/v$DUMBPIPE_VERSION/dumbpipe-v$DUMBPIPE_VERSION-$archive.tar.gz" &&
     sha256sum --quiet -c <<<"$empreinte  $travail/a.tar.gz" >/dev/null 2>&1 &&
-    tar -xzf "$travail/a.tar.gz" -C "$travail" dumbpipe &&
+    tar -xzf "$travail/a.tar.gz" -C "$travail" ./dumbpipe &&
     chmod 755 "$travail/dumbpipe" && mv "$travail/dumbpipe" "$DUMBPIPE"
   local code=$?
   rm -rf -- "$travail"

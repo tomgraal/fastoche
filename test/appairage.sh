@@ -12,6 +12,9 @@ ssh_aideur() { timeout 30 ssh -F /tmp/aideur/.ssh/fastoche.conf fastoche-maman "
 pendant_session() {
   mkdir -p /tmp/aideur
   hyprctl dismissnotify >/dev/null
+  # Le bac a déjà dumbpipe : ici, comme s'il manquait.
+  ( export HOME=/tmp/vide; source /projet/lib/distance.sh; command() { return 1; }; poser_dumbpipe; "$DUMBPIPE" --version ) >/sortie/telechargement.txt 2>&1
+  verifier "dumbpipe se télécharge" "grep -q '^dumbpipe 0' /sortie/telechargement.txt"
   cliquer 100 600; cliquer 145 22; cliquer 180 400; sleep 0.4; photo 0-aide
   cliquer 200 312; sleep 0.6; photo 1-a-preparer
   cliquer 200 212
