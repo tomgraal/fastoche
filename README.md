@@ -52,6 +52,8 @@ Pour revenir au bureau d'avant : `./desinstaller.sh`.
 
 ## Dépanner
 
+- La barre et le dock reviennent seuls si on les défait à la souris. Pour les changer
+  vraiment : `~/.config/siiimple/shell.json`.
 - `Super+Ctrl+Alt+T` ouvre un terminal, `Super+Ctrl+Alt+M` le menu Omarchy.
 - **À distance** : `omarchy install service tailscale` puis `omarchy install service sunshine` sur leur ordinateur, et Moonlight sur le vôtre. RustDesk ne peut pas contrôler la souris sous Hyprland.
 - **Mises à jour** : leur bureau ne les propose pas. Faites-les vous-même de temps en temps avec `omarchy update`, puis vérifiez que tout s'ouvre.

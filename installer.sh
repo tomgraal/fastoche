@@ -159,6 +159,9 @@ masquer_applis
 etape "Barre, dock et thème"
 jq --argjson accueil "$accueil" '.dock.pinned = ($accueil | map(.id)) + ["siiimple-reglages"]' \
   "$ici/config/shell.json" >"$SHELL_JSON.tmp"
+# Le modèle d'abord : siiimple-barre y ramène la barre et le dock.
+cp "$SHELL_JSON.tmp" "$CONFIG/shell.json.tmp"
+mv "$CONFIG/shell.json.tmp" "$CONFIG/shell.json"
 mv "$SHELL_JSON.tmp" "$SHELL_JSON"
 
 # Hyprland : deux lignes balisées dans le fichier existant.

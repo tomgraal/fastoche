@@ -29,6 +29,19 @@ ShellRoot {
     onLoaded: racine.applis = JSON.parse(text())
   }
 
+  // La barre et le dock reviennent d'eux-mêmes si on les défait à la souris.
+  FileView {
+    path: Quickshell.env("HOME") + "/.config/omarchy/shell.json"
+    watchChanges: true
+    onFileChanged: { reload(); remettre.restart() }
+  }
+  Timer {
+    id: remettre
+    interval: 800
+    running: true
+    onTriggered: Quickshell.execDetached([Quickshell.shellPath("../bin/siiimple-barre")])
+  }
+
   Timer {
     interval: 20000
     running: true

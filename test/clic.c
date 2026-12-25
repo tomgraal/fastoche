@@ -34,8 +34,10 @@ int main(int n, char **a) {
   if (!gestion) return 1;
   struct zwlr_virtual_pointer_v1 *s = zwlr_virtual_pointer_manager_v1_create_virtual_pointer(gestion, NULL);
   wl_display_roundtrip(ecran);
-  int x, y;
-  while (scanf("%d %d", &x, &y) == 2) {
+  // Une ligne : « x y » pour un clic, « x y x2 y2 » pour tirer d'un point à l'autre.
+  char ligne[100];
+  int x, y, x2, y2, lus;
+  while (fgets(ligne, sizeof ligne, stdin) && (lus = sscanf(ligne, "%d %d %d %d", &x, &y, &x2, &y2)) >= 2) {
     // En deux temps : l'élément sous la souris doit la voir arriver avant le clic.
     for (int i = 1; i >= 0; i--) {
       zwlr_virtual_pointer_v1_motion_absolute(s, ms(), x + i, y, atoi(a[1]), atoi(a[2]));
@@ -44,6 +46,12 @@ int main(int n, char **a) {
       usleep(120000);
     }
     for (int presse = 1; presse >= 0; presse--) {
+      for (int i = 1; !presse && lus == 4 && i <= 20; i++) {
+        zwlr_virtual_pointer_v1_motion_absolute(s, ms(), x + (x2 - x) * i / 20, y + (y2 - y) * i / 20, atoi(a[1]), atoi(a[2]));
+        zwlr_virtual_pointer_v1_frame(s);
+        wl_display_roundtrip(ecran);
+        usleep(20000);
+      }
       zwlr_virtual_pointer_v1_button(s, ms(), 0x110, presse);
       zwlr_virtual_pointer_v1_frame(s);
       wl_display_roundtrip(ecran);

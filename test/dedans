@@ -43,6 +43,8 @@ mkfifo /tmp/souris
 ~/.clic "${ECRAN%x*}" "${ECRAN#*x}" </tmp/souris &
 exec 9>/tmp/souris
 cliquer() { echo "$1 $2" >&9; sleep 0.8; }
+# tirer <x> <y> <x2> <y2> : appuyer, déplacer, lâcher.
+tirer() { echo "$1 $2 $3 $4" >&9; sleep 0.8; }
 photo() { grim "/sortie/$1.png"; }
 pendant_session
 hyprctl dispatch 'hl.dsp.exit()' >/dev/null 2>&1

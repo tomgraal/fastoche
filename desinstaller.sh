@@ -10,6 +10,8 @@ source "$ici/lib/commun.sh"
 [[ -d $AVANT/maison ]] || erreur "aucune sauvegarde dans $AVANT : siiimple n'est pas installé."
 
 etape "Retour au bureau d'avant"
+# L'accueil d'abord : il remettrait la barre de siiimple.
+pkill -f "quickshell -n -p $CONFIG/accueil" 2>/dev/null || true
 # L'état actuel est archivé, pas effacé : une application ajoutée depuis
 # l'installation s'y retrouve.
 archive=$ETAT/retire.$(date +%s)
@@ -29,7 +31,6 @@ if [[ -f $AVANT/dossiers ]]; then
   done <"$AVANT/dossiers"
 fi
 
-pkill -f "quickshell -n -p $CONFIG/accueil" 2>/dev/null || true
 rm -rf -- "$PLUGIN" "$ICONES"/siiimple-*.svg
 
 [[ ! -s $AVANT/texte-gtk ]] ||
