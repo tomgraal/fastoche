@@ -3,6 +3,8 @@
 #
 #   fastoche-meteo              met à jour ~/.cache/fastoche/meteo.json s'il a plus d'une demi-heure
 #   fastoche-meteo maintenant   le met à jour tout de suite
+#   fastoche-meteo chercher <nom>               les villes de ce nom, en JSON (France d'abord)
+#   fastoche-meteo choisir <nom> <lat> <lon>    retient cette ville, et met la météo à jour
 #
 # Le lieu : VILLE dans reglages.conf, sinon celui de la météo d'Omarchy, sinon
 # celui que devine geo.omarchy.org d'après la connexion. Les prévisions viennent
@@ -12,14 +14,42 @@ set -uo pipefail
 
 cache=${XDG_CACHE_HOME:-$HOME/.cache}/fastoche
 sortie=$cache/meteo.json
+reglages=$HOME/.config/fastoche/reglages.conf
+# Open-Meteo refuse le nom par défaut de curl.
+web() { curl -fsS --max-time 8 -A "Mozilla/5.0 (X11; Linux x86_64) fastoche" "$@"; }
+
+case ${1:-} in
+  chercher)
+    q=${2:-}; [[ ${#q} -ge 2 ]] || { echo '[]'; exit 0; }
+    web -G https://geocoding-api.open-meteo.com/v1/search --data-urlencode "name=$q" -d count=10 -d language=fr |
+      jq -c '[.results // [] | sort_by(.country_code != "FR") | .[:6][] | {
+        nom: .name, latitude, longitude,
+        detail: (if .country_code == "FR"
+          then ([.admin2 // .admin1, (.postcodes // [])[0]] | map(select(. != null)) | join(" · "))
+          else ([.admin1, .country] | map(select(. != null)) | join(", ")) end)
+      }]'
+    exit ;;
+  choisir)
+    nom=${2:-}; nom=${nom//[\"\\\$\`|&]/}
+    [[ -n $nom && $3 =~ ^-?[0-9.]+$ && $4 =~ ^-?[0-9.]+$ ]] || { echo "Usage : fastoche-meteo choisir <nom> <lat> <lon>" >&2; exit 2; }
+    mkdir -p "$cache"
+    # La ville exacte choisie, et pas la première de ce nom.
+    jq -n --arg nom "$nom" --argjson latitude "$3" --argjson longitude "$4" \
+      '{demande: $nom, name: $nom, $latitude, $longitude}' >"$cache/lieu.json"
+    if grep -q '^VILLE=' "$reglages" 2>/dev/null; then
+      sed -i "s|^VILLE=.*|VILLE=\"$nom\"|" "$reglages"
+    else
+      printf '\n# Leur ville, pour la météo de l'"'"'écran d'"'"'accueil.\nVILLE="%s"\n' "$nom" >>"$reglages"
+    fi
+    exec "$0" maintenant ;;
+esac
+
 if [[ ${1:-} != maintenant && -f $sortie ]] && (($(date +%s) - $(stat -c %Y "$sortie") < 1800)); then
   exit 0
 fi
 mkdir -p "$cache"
 
-VILLE=$(sed -n 's/^VILLE="\(.*\)"$/\1/p' "$HOME/.config/fastoche/reglages.conf" 2>/dev/null)
-# Open-Meteo refuse le nom par défaut de curl.
-web() { curl -fsS --max-time 8 -A "Mozilla/5.0 (X11; Linux x86_64) fastoche" "$@"; }
+VILLE=$(sed -n 's/^VILLE="\(.*\)"$/\1/p' "$reglages" 2>/dev/null)
 avec_coordonnees='select(.latitude != null and .longitude != null) | {name, latitude, longitude}'
 
 lieu=""

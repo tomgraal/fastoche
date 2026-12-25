@@ -11,13 +11,17 @@ Scope {
   id: reglages
 
   property bool ouvert: false
-  // "reglages", "fond", "telephone" ou "tele".
+  // "reglages", "fond", "meteo", "telephone" ou "tele".
   property string page: "reglages"
   property var fonds: []
   property string ecran: "absente"
   property string message: ""
   // La question posée par un branchement se retire quand on débranche.
   property bool automatique: false
+  // La page « Météo » : les villes trouvées pour ce qui est tapé.
+  property var villes: []
+  property string recherche: ""
+  property string villeActuelle: ""
 
   function afficher(page) {
     reglages.page = page
@@ -26,6 +30,7 @@ Scope {
     reglages.ouvert = true
     if (page === "fond") lireFonds.running = true
     if (page === "tele") lireEcran.running = true
+    if (page === "meteo") { reglages.recherche = ""; reglages.villes = []; lireMeteo.reload() }
   }
   function commande(nom) { return Quickshell.shellPath("../bin/fastoche-" + nom) }
   function lancer(commande) {
@@ -42,6 +47,41 @@ Scope {
     id: lireFonds
     command: [reglages.commande("fond"), "liste"]
     stdout: StdioCollector { onStreamFinished: reglages.fonds = JSON.parse(text) }
+  }
+
+  FileView {
+    id: lireMeteo
+    path: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/fastoche/meteo.json"
+    printErrors: false
+    onLoaded: { try { reglages.villeActuelle = JSON.parse(text()).ville || "" } catch (e) { reglages.villeActuelle = "" } }
+  }
+  // On cherche un peu après la dernière touche, pas à chaque lettre.
+  Timer {
+    id: attendreFrappe
+    interval: 600
+    onTriggered: {
+      if (reglages.recherche.trim().length < 2) { reglages.villes = []; reglages.message = ""; return }
+      chercherVille.command = [reglages.commande("meteo"), "chercher", reglages.recherche.trim()]
+      chercherVille.running = true
+    }
+  }
+  Process {
+    id: chercherVille
+    stdout: StdioCollector { onStreamFinished: {
+      try { reglages.villes = JSON.parse(text) } catch (e) { reglages.villes = [] }
+      reglages.message = reglages.villes.length === 0 && reglages.recherche.trim().length >= 2
+        ? "Aucune ville de ce nom. Vérifiez l'orthographe." : ""
+    } }
+    onExited: function(code) {
+      if (code !== 0) { reglages.villes = []; reglages.message = "Pas de connexion à Internet pour le moment. Réessayez plus tard." }
+    }
+  }
+  Process {
+    id: choisirVille
+    onExited: function(code) {
+      if (code === 0) reglages.ouvert = false
+      else reglages.message = "La ville est retenue, mais la météo n'a pas pu être chargée. Elle arrivera dès que la connexion reviendra."
+    }
   }
 
   Process {
@@ -96,11 +136,17 @@ Scope {
     Panneau {
       id: fenetre
       WlrLayershell.namespace: "fastoche-reglages"
+      // Le clavier seulement pour taper le nom de la ville.
+      WlrLayershell.keyboardFocus: reglages.page === "meteo" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
       titre: reglages.page === "fond" ? "Quel fond d'écran voulez-vous ?"
         : reglages.page === "telephone" ? "Brancher votre téléphone"
+        : reglages.page === "meteo" ? "Quelle est votre ville ?"
         : reglages.page === "tele" ? "Sur la télévision" : "Réglages"
       sousTitre: reglages.page === "fond" ? "Cliquez sur une image. Les photos rangées dans votre dossier Images sont là aussi."
         : reglages.page === "telephone" ? "Pour voir ses photos et les copier sur l'ordinateur."
+        : reglages.page === "meteo" ? (reglages.villeActuelle
+          ? "La météo de l'accueil est celle de " + reglages.villeActuelle + ". Pour en changer, tapez le nom de votre ville, puis choisissez-la."
+          : "Pour la météo de l'écran d'accueil. Tapez le nom de votre ville, puis choisissez-la.")
         : reglages.page === "tele" ? (reglages.ecran === "absente"
           ? "Reliez l'ordinateur à la télévision avec un câble HDMI, puis choisissez l'entrée HDMI avec la télécommande."
           : "La télévision est branchée. Où voulez-vous voir l'image ?")
@@ -113,13 +159,13 @@ Scope {
         Repeater {
           model: [
             { icone: "fond", nom: "Fond d'écran", detail: "Un paysage ou une de vos photos", page: "fond" },
+            { icone: "meteo", nom: "Météo", detail: "Choisir votre ville", page: "meteo" },
             { icone: "imprimante", nom: "Imprimante", detail: "En ajouter une, voir les impressions", commande: ["gtk-launch", "system-config-printer"] },
             { icone: "telephone", nom: "Téléphone", detail: "Le brancher et voir ses photos", page: "telephone" },
             { icone: "tele", nom: "Télévision", detail: "Y afficher l'ordinateur", page: "tele" },
             { icone: "wifi", nom: "Wi-Fi", detail: "Choisir la connexion à Internet", commande: ["omarchy-shell", "omarchy.network", "open"] },
             { icone: "son", nom: "Son", detail: "Volume, haut-parleurs, micro", commande: ["omarchy-shell", "omarchy.audio", "open"] },
-            { icone: "bluetooth", nom: "Bluetooth", detail: "Écouteurs, enceinte, souris sans fil", commande: ["omarchy-shell", "omarchy.bluetooth", "open"] },
-            { icone: "reglages", nom: "Tous les réglages", detail: "Pour la personne qui vous dépanne", commande: ["omarchy-menu", "summon", "setup"] }
+            { icone: "bluetooth", nom: "Bluetooth", detail: "Écouteurs, enceinte, souris sans fil", commande: ["omarchy-shell", "omarchy.bluetooth", "open"] }
           ]
           Bouton {
             required property var modelData
@@ -130,6 +176,82 @@ Scope {
             texte: modelData.nom
             detail: modelData.detail
             onClic: modelData.page ? reglages.afficher(modelData.page) : reglages.lancer(modelData.commande)
+          }
+        }
+      }
+
+      // Le dernier, seul et centré.
+      Bouton {
+        visible: reglages.page === "reglages"
+        anchors.horizontalCenter: parent.horizontalCenter
+        u: fenetre.u
+        width: (fenetre.largeur - 12 * fenetre.u) / 2
+        height: 84 * fenetre.u
+        icone: "reglages"
+        texte: "Tous les réglages"
+        detail: "Pour la personne qui vous dépanne"
+        onClic: reglages.lancer(["omarchy-menu", "summon", "setup"])
+      }
+
+      Column {
+        visible: reglages.page === "meteo"
+        width: parent.width
+        spacing: 12 * fenetre.u
+
+        Controls.TextField {
+          id: champVille
+          width: parent.width
+          height: 64 * fenetre.u
+          focus: reglages.page === "meteo"
+          text: reglages.recherche
+          onTextEdited: { reglages.recherche = text; attendreFrappe.restart() }
+          onVisibleChanged: if (visible) forceActiveFocus()
+          Component.onCompleted: if (visible) forceActiveFocus()
+          placeholderText: "Par exemple : Barcelonnette"
+          placeholderTextColor: "#8a8a90"
+          font.family: "Adwaita Sans"
+          font.pixelSize: 24 * fenetre.u
+          color: "#1d1d1f"
+          leftPadding: 18 * fenetre.u
+          background: Rectangle {
+            radius: 14 * fenetre.u
+            color: "#ffffff"
+            border.width: 2
+            border.color: champVille.activeFocus ? "#0a66d8" : "#d2d2d9"
+          }
+          // Entrée choisit la ville si une seule correspond.
+          onAccepted: if (reglages.villes.length === 1) choisir(reglages.villes[0])
+          function choisir(ville) {
+            choisirVille.command = [reglages.commande("meteo"), "choisir", ville.nom, String(ville.latitude), String(ville.longitude)]
+            choisirVille.running = true
+          }
+        }
+
+        Text {
+          visible: chercherVille.running || choisirVille.running
+          width: parent.width
+          horizontalAlignment: Text.AlignHCenter
+          text: choisirVille.running ? "Un instant…" : "Je cherche…"
+          font.family: "Adwaita Sans"
+          font.pixelSize: 19 * fenetre.u
+          color: "#4a4a4e"
+        }
+
+        Grid {
+          visible: !choisirVille.running
+          columns: 2
+          spacing: 12 * fenetre.u
+          Repeater {
+            model: reglages.page === "meteo" ? reglages.villes : []
+            Bouton {
+              required property var modelData
+              u: fenetre.u
+              width: (fenetre.largeur - 12 * fenetre.u) / 2
+              height: 72 * fenetre.u
+              texte: modelData.nom
+              detail: modelData.detail
+              onClic: champVille.choisir(modelData)
+            }
           }
         }
       }

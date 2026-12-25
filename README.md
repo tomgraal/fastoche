@@ -41,7 +41,7 @@ Fastoche part de ces usages-là et retire tout le reste de la vue :
 - **Fenêtres** : elles s'ouvrent en grand, avec trois boutons à gauche (× fermer, − ranger dans le dock, + agrandir ou réduire).
 - **Photos** : celles du dossier Images y apparaissent toutes seules, sans rien importer.
 - **Fermer l'accueil** : son bouton rouge laisse voir le fond d'écran ; `Accueil`, en haut à gauche, le ramène.
-- **Réglages** (dans `Menu` et dans le dock) : fond d'écran (y compris leurs photos), imprimante, téléphone par câble, télévision, Wi-Fi, son, Bluetooth, et « Tous les réglages » qui ouvre ceux d'Omarchy pour la personne qui dépanne. Brancher une télévision affiche tout seul la question « Où voulez-vous voir l'image ? ».
+- **Réglages** (dans `Menu` et dans le dock) : fond d'écran (y compris leurs photos), météo (choisir sa ville), imprimante, téléphone par câble, télévision, Wi-Fi, son, Bluetooth, et « Tous les réglages » qui ouvre ceux d'Omarchy pour la personne qui dépanne. Brancher une télévision affiche tout seul la question « Où voulez-vous voir l'image ? ».
 - **Barre du haut** : `Accueil` range tout ; `Menu` permet de voir plus gros, d'afficher qui appeler, d'éteindre. À droite, le son, le Wi-Fi et la batterie.
 - **Mode d'emploi** (`Menu` > « J'ai besoin d'aide ») : douze fiches courtes, de l'écran d'accueil aux arnaques. Les textes sont dans `config/accueil/manuel.json`.
 - **Aide à distance** : d'un clic, ils vous laissent voir et commander leur écran. Aucun compte à créer, ni chez eux ni chez vous ([comment faire](#aider-à-distance)).
@@ -68,9 +68,15 @@ En haut de l'écran d'accueil, trois cartes changent chaque jour :
 
 La météo vient d'[Open-Meteo](https://open-meteo.com), gratuit et sans compte. Elle est
 rafraîchie toutes les demi-heures par `bin/fastoche-meteo`. Le lieu est, dans l'ordre :
-`VILLE` dans `~/.config/fastoche/reglages.conf` (demandée à l'installation), celui de la
-météo d'Omarchy, ou celui que devine la connexion Internet, parfois à plusieurs dizaines
-de kilomètres près. Sans Internet, la météo et le soleil disparaissent et la fête du jour
+`VILLE` dans `~/.config/fastoche/reglages.conf`, celui de la météo d'Omarchy, ou celui que
+devine la connexion Internet, parfois à plusieurs dizaines de kilomètres près.
+
+![Choisir sa ville](docs/meteo.png)
+
+Pour choisir ou changer de ville : `Réglages` > « Météo ». On tape le nom de la ville, et
+Fastoche propose les villes de ce nom avec leur département et leur code postal (« Saint-Martin,
+Gers · 32300 »), pour choisir la bonne parmi les homonymes. La météo change aussitôt.
+L'installation pose aussi la question. Sans Internet, la météo et le soleil disparaissent et la fête du jour
 reste.
 
 ## Les services publics

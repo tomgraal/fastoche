@@ -14,6 +14,17 @@ pendant_session() {
   sed -i 's/^VILLE=.*/VILLE="Barcelonnette"/' ~/.config/fastoche/reglages.conf
   ~/.config/fastoche/bin/fastoche-meteo maintenant
   verifier "VILLE choisit le lieu" "[[ \$(jq -r .ville $meteo) == Barcelonnette ]]"
+  # Réglages > Météo : taper une ville, la choisir.
+  quickshell ipc -p ~/.config/fastoche/accueil call reglages afficher meteo; sleep 1.2
+  verifier "Réglages > Météo s'affiche" "hyprctl layers | grep -q 'namespace: fastoche-reglages'"
+  # Un seul wtype à la fois : son clavier virtuel perd la première touche, d'où Échap.
+  wtype -k Escape "Saint-Martin"; sleep 3.5; photo 2-meteo-homonymes
+  cliquer 960 415
+  wtype -k Escape $(printf -- '-k BackSpace %.0s' {1..14}) "La Bréole"; sleep 3.5; photo 3-meteo-une-ville
+  wtype -k Escape -k Return; sleep 3
+  verifier "une seule ville : Entrée la choisit" "grep -qx 'VILLE=\"La Bréole\"' ~/.config/fastoche/reglages.conf"
+  verifier "et la météo suit" "[[ \$(jq -r .ville $meteo) == 'La Bréole' ]]"
+  verifier "puis le panneau se ferme" "! hyprctl layers | grep -q 'namespace: fastoche-reglages'"
   quickshell log -p ~/.config/fastoche/accueil >/sortie/accueil.log 2>&1
   verifier "l'accueil ne signale aucune erreur" "! grep -E '\.qml:[0-9]|TypeError|ReferenceError|Unable to assign' /sortie/accueil.log"
 }
