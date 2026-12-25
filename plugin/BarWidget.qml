@@ -81,7 +81,8 @@ BarWidget {
       bar: root.bar
       fontFamily: "Adwaita Sans"
       active: true
-      text: root.aideur + (root.distance === "connectee" ? " voit votre écran" : " peut se connecter") + "  —  Arrêter"
+      // Court : sur un petit écran, l'heure est juste à côté.
+      text: (root.distance === "connectee" ? "Écran partagé" : "Aide ouverte") + "  —  Arrêter"
       onPressed: root.regler("fermer")
     }
   }

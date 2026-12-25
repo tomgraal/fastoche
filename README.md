@@ -65,7 +65,7 @@ main », et vous ouvrez l'application « Aider … » créée chez vous. Leur é
 une fenêtre, avec la souris et le clavier.
 
 - Rien ne tourne tant qu'ils n'ont pas cliqué ; tout se referme au bout de deux heures ou
-  au redémarrage. La barre affiche « … voit votre écran — Arrêter » pendant tout ce temps.
+  au redémarrage. La barre affiche « Écran partagé — Arrêter » pendant tout ce temps.
 - Seul votre ordinateur est reconnu, et seulement pour l'écran. Le code ne sert qu'une
   fois : ensuite il n'y a plus rien à dicter, donc rien qu'un faux dépanneur puisse obtenir.
 - Pour changer de dépanneur : `~/.config/fastoche/bin/fastoche-distance oublier`.

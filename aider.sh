@@ -55,6 +55,8 @@ Host fastoche-$nom
   StrictHostKeyChecking yes
   ProxyCommand $DUMBPIPE connect $(ticket "$id") 2>/dev/null
   ConnectTimeout 20
+  ServerAliveInterval 4
+  ServerAliveCountMax 2
 
 FIN
 if ! grep -qxF "Include fastoche.conf" "$HOME/.ssh/config"; then

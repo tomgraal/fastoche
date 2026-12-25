@@ -8,6 +8,7 @@ fond() { readlink ~/.local/state/omarchy/current/background; }
 pendant_session() {
   b=~/.config/fastoche/bin
   hyprctl dismissnotify >/dev/null
+  for _ in {1..40}; do panneau accueil && break; sleep 0.25; done; sleep 1
   # Le premier clic ne fait que réveiller la souris, sur une zone vide.
   cliquer 100 600; photo 1-accueil
   cliquer 541 281; sleep 0.5; photo 1b-ferme
