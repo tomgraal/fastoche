@@ -1,4 +1,4 @@
-# Premier démarrage : choisir sa banque, et arriver sur son vrai site.
+# Premier clic sur « Banque » : choisir sa banque, et arriver sur son vrai site.
 BANQUE=""
 source /projet/test/commun.sh
 
@@ -7,7 +7,9 @@ question() { hyprctl layers | grep -q siiimple-banque; }
 
 pendant_session() {
   hyprctl dismissnotify >/dev/null
-  verifier "la question est posée au premier démarrage" question
+  verifier "rien n'est demandé à l'ouverture de la session" "! question"
+  ouvrir siiimple-banque; sleep 1.5
+  verifier "le bouton Banque demande laquelle" question
   photo 1-question
   # Le premier clic ne fait que réveiller la souris, sur une zone vide.
   cliquer 100 600; cliquer 822 878; photo 2-absente
@@ -16,7 +18,7 @@ pendant_session() {
   cliquer 1212 878
   verifier "Plus tard ferme la question" "! question"
   ~/.config/siiimple/bin/siiimple-ouvrir siiimple-banque; sleep 1.5
-  verifier "le bouton Banque la repose" question
+  verifier "et le bouton la repose" question
   cliquer 958 338; sleep 1; photo 3-une-banque
   verifier "la première est retenue" "[[ '$(choisies)' == societe-generale ]]"
   cliquer 679 667; sleep 0.5; photo 3b-ajouter

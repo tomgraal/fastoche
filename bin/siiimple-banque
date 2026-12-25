@@ -6,7 +6,6 @@
 #   siiimple-banque retirer <id>    en retire une
 #   siiimple-banque liste           les banques choisies, en JSON
 #   siiimple-banque lanceur         réécrit les boutons d'après reglages.conf
-#   siiimple-banque a-demander      réussit si la question n'a jamais été posée
 set -euo pipefail
 
 dossier=$HOME/.config/siiimple
@@ -74,6 +73,5 @@ case ${1:-} in
     ;;
   liste) liste ;;
   lanceur) ecrire_lanceurs ;;
-  a-demander) [[ $(liste) == "[]" && ! -e $dossier/banque-demandee ]] ;;
-  *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

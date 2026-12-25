@@ -1,5 +1,5 @@
 // L'écran du bouton « Banque » : « Quelle est votre banque ? » au premier
-// démarrage, puis les siennes, à ouvrir, ajouter ou retirer.
+// clic, puis les siennes, à ouvrir, ajouter ou retirer.
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -23,8 +23,6 @@ Scope {
     choix.page = page
     choix.ouvert = true
     lire.running = true
-    // Posée une fois : ensuite, c'est le bouton Banque qui la repose.
-    Quickshell.execDetached(["touch", Quickshell.shellPath("../banque-demandee")])
   }
 
   function changer(ordre, id) {
@@ -42,12 +40,6 @@ Scope {
     target: "banque"
     function demander(): void { choix.afficher("liste") }
     function mesBanques(): void { choix.afficher("mes") }
-  }
-
-  Process {
-    command: [choix.commande, "a-demander"]
-    running: true
-    onExited: function(code) { if (code === 0) choix.afficher("liste") }
   }
 
   Process {
