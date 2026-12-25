@@ -20,7 +20,7 @@ if [[ ! -f $cle ]]; then
   ssh-keygen -q -t ed25519 -N "" -C fastoche -f "$cle"
 fi
 if ! grep -qsxF "Host fastoche-$machine" "$reglages"; then
-  printf 'Host fastoche-%s\n  HostName %s\n  User %s\n  IdentityFile %s\n  IdentitiesOnly yes\n  ConnectTimeout 10\n\n' \
+  printf 'Host fastoche-%s\n  HostName %s\n  User %s\n  IdentityFile %s\n  IdentitiesOnly yes\n  StrictHostKeyChecking accept-new\n  ConnectTimeout 10\n\n' \
     "$machine" "$machine" "$compte" "$cle" >>"$reglages"
   touch "$HOME/.ssh/config"; chmod 600 "$HOME/.ssh/config"
   grep -qxF "Include fastoche.conf" "$HOME/.ssh/config" || sed -i '1{h;s/.*/Include fastoche.conf/;p;g}' "$HOME/.ssh/config"
