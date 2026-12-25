@@ -110,6 +110,8 @@ FIN
     ouverte || refuser "l'accès n'est pas ouvert. Demandez-leur : Menu, « J'ai besoin d'aide », « Prise en main à distance »."
     # Ce que sshd ne transmet pas, et sans quoi gliff-server ne trouve pas leur bureau.
     export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+    # Dans une machine virtuelle, la capture habituelle ne donne qu'une image noire.
+    ! systemd-detect-virt --quiet --vm || export GLIFF_CAPTURE=shm
     # La demande est lue mot à mot, jamais exécutée telle quelle.
     read -ra mots <<<"${SSH_ORIGINAL_COMMAND:-}"
     [[ ${mots[0]:-} == gliff-server ]] || refuser "seul le partage d'écran est permis."
