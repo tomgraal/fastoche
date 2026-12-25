@@ -17,6 +17,7 @@ sur un Mac.
 - **Fermer l'accueil** : son bouton rouge laisse voir le fond d'écran ; `Accueil`, en haut à gauche, le ramène.
 - **Réglages** (dans `Menu` et dans le dock) : fond d'écran (y compris leurs photos), imprimante, téléphone par câble, télévision, Wi-Fi, son, Bluetooth, et « Tous les réglages » qui ouvre ceux d'Omarchy. Brancher une télévision affiche tout seul la question « Où voulez-vous voir l'image ? ».
 - **Barre du haut** : `Accueil` range tout ; `Menu` permet de voir plus gros, d'afficher qui appeler, d'éteindre. À droite, le son, le Wi-Fi et la batterie.
+- **Aide à distance** : d'un clic, ils vous laissent voir et commander leur écran. Aucun compte à créer, ni chez eux ni chez vous ([comment faire](#aider-à-distance)).
 - **Clavier** : aucun raccourci caché. Restent le volume, la luminosité, Alt+Tab, Alt+F4, Impr. écran, et Super+C/V/X/A.
 - **Navigateur** : bloqueur de publicités (uBlock Origin Lite) installé d'office, demandes de notifications des sites refusées, autres extensions du magasin interdites. Chrome affiche alors « Géré par votre organisation » : c'est normal.
 - **Démarrage** : le logo de Fastoche remplace celui d'Omarchy au démarrage, à la connexion et à l'extinction. Si une mise à jour d'Omarchy change cet écran, celui d'Omarchy revient de lui-même.
@@ -85,11 +86,11 @@ bout à l'autre. L'installation télécharge une version précise, dont l'emprei
 ## Tester sans rien installer
 
 `test/tout` lance un Omarchy neuf, sans écran, dans un bac à sable : système en
-lecture seule, dossier personnel jetable, ni réseau ni accès à la session en
-cours. Il installe fastoche, clique partout, le retire, et vérifie que le bureau
+lecture seule, dossier personnel jetable, aucun accès à la session en
+cours, et pas de réseau sauf pour les scénarios qui en ont besoin (sites, banque, services, aide à distance). Il installe fastoche, clique partout, le retire, et vérifie que le bureau
 d'avant revient à l'identique. Les captures arrivent dans `test/sortie/`.
 
-Il faut `sway`, `nautilus` et `shotwell`, installés ou simplement extraits :
+Il faut `sway`, `nautilus`, `shotwell` et [`dumbpipe`](https://github.com/n0-computer/dumbpipe), installés ou simplement extraits :
 `SWAY_RACINE` et `PAQUETS_RACINE` désignent alors leurs dossiers.
 
 Ce bac ne couvre ni les paquets, ni la langue, ni les règles du navigateur, ni le logo de démarrage, qui
