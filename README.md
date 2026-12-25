@@ -65,7 +65,8 @@ ordinateurs à côté :
 
 Ensuite, quand ils appellent : ils cliquent sur `Menu` > « J'ai besoin d'aide » >
 « Prise en main à distance » (l'adresse à vous donner s'y affiche) > « Laisser … prendre
-la main », et vous relancez `./aider.sh compte@ordinateur`. Leur écran
+la main », et vous ouvrez l'application
+« Remote Omarchy » avec cette adresse (ou `./aider.sh compte@ordinateur`). Leur écran
 s'ouvre dans une fenêtre, avec la souris et le clavier.
 
 - Fermé par défaut, et de nouveau fermé au bout de deux heures ou au redémarrage.

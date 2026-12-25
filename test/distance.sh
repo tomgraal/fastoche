@@ -26,6 +26,7 @@ pendant_session() {
   verifier "l'adresse à donner" '[[ $("$d" adresse) == "$(id -un)@100.101.102.103" ]]'
   ( cd /projet; mkdir -p /tmp/aideur; HOME=/tmp/aideur ./aider.sh parent@100.101.102.103 >/sortie/aider.txt 2>&1 )
   verifier "ma clé part par Tailscale à cette adresse" "grep -q 'file cp .*fastoche.pub 100.101.102.103:' /tmp/tailscale-appels"
+  verifier "Remote Omarchy trouve la clé avec la seule adresse" "ssh -F /tmp/aideur/.ssh/fastoche.conf -G parent@100.101.102.103 | grep -qx 'identityfile /tmp/aideur/.ssh/fastoche'"
   cliquer 145 22; cliquer 180 400; sleep 0.6; photo 2-aide
   cliquer 200 312; sleep 1; photo 2b-adresse
   cliquer 200 370; sleep 1; photo 3-ouverte
