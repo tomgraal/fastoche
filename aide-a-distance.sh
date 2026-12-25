@@ -1,6 +1,6 @@
 #!/bin/bash
 # Prépare l'aide à distance. À lancer sur LEUR ordinateur, une seule fois, avec le
-# vôtre à côté.
+# vôtre à côté. Aussi dans Menu > J'ai besoin d'aide > Prise en main à distance.
 #
 #   ./aide-a-distance.sh                  par Internet, avec Tailscale
 #   ./aide-a-distance.sh --reseau-local   seulement depuis la même box
@@ -22,7 +22,7 @@ while (($#)); do
     --reseau-local) par_internet=false ;;
     --cle) cle=${2:-}; shift ;;
     retirer) action=retirer ;;
-    *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+    *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
   esac
   shift
 done
@@ -33,6 +33,14 @@ oublier_cle() { [[ ! -f $cles ]] || sed -i '/ fastoche-distance$/d' "$cles"; }
 bouton() { # montre ou cache le bouton de Menu > J'ai besoin d'aide
   jq --argjson d "$1" '.distance = $d' "$CONFIG/aide.json" >"$CONFIG/aide.json.tmp"
   mv "$CONFIG/aide.json.tmp" "$CONFIG/aide.json"
+}
+ouvrir_connexion() { # la page de connexion, dès que Tailscale en donne l'adresse
+  local url
+  for _ in {1..60}; do
+    url=$(tailscale status --json 2>/dev/null | jq -r '.AuthURL // empty')
+    [[ $url != https://* ]] || { xdg-open "$url" >/dev/null 2>&1; return; }
+    sleep 1
+  done
 }
 pare_feu() { # <allow|delete>
   command -v ufw >/dev/null || return 0
@@ -64,16 +72,17 @@ if [[ $action == retirer ]]; then
 fi
 
 etape "Paquets"
-omarchy-pkg-add openssh gliff
 if $par_internet; then
-  omarchy-pkg-add tailscale
-  sudo systemctl enable --now tailscaled.service
+  poser_tailscale
   etape "Relier cet ordinateur au vôtre"
-  echo "Ouvrez l'adresse qui s'affiche et connectez-vous avec VOTRE compte Tailscale,"
-  echo "le même que sur votre ordinateur (gratuit). Rien ne s'affiche si c'est déjà fait."
+  echo "Dans la page qui s'ouvre, connectez-vous avec VOTRE compte Tailscale,"
+  echo "le même que sur votre ordinateur (gratuit). Rien ne s'ouvre si c'est déjà fait."
+  ouvrir_connexion & page=$!
   sudo tailscale up
+  kill "$page" 2>/dev/null || true
   machine=$(tailscale ip -4 | head -1)
 else
+  omarchy-pkg-add openssh gliff
   machine=$(ip -4 route get 192.0.2.1 | sed -n 's/.* src \([0-9.]*\).*/\1/p')
 fi
 

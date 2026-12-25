@@ -96,6 +96,13 @@ retirer_conseils() {
   done
 }
 
+# Tailscale, présent mais relié à rien tant que personne ne s'y connecte.
+poser_tailscale() {
+  omarchy-pkg-add openssh gliff tailscale
+  systemctl is-enabled --quiet tailscaled.service 2>/dev/null || { mkdir -p "$ETAT"; touch "$ETAT/tailscale"; }
+  sudo systemctl enable --now tailscaled.service
+}
+
 retirer_blocs() { sed -i '/^-- fastoche-debut$/,/^-- fastoche-fin$/d' "$HYPR"; }
 
 # Le lanceur d'origine d'une application. Après une première installation, celui

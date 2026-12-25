@@ -201,7 +201,8 @@ BarWidget {
         wrapMode: Text.WordWrap
         textFormat: Text.PlainText
         text: root.adresse ? "L'adresse de cet ordinateur :" : root.cherche ? "Recherche de l'adresse…"
-          : "Cet ordinateur n'a pas encore d'adresse. " + root.aideur + " doit d'abord le relier à Tailscale, avec ./aide-a-distance.sh."
+          : root.contact.distance === true ? "Sans adresse : l'ordinateur n'est pas sur Internet, ou plus relié à Tailscale."
+          : "Cet ordinateur n'a pas encore d'adresse."
         color: Commons.Color.popups.text
         font.family: "Adwaita Sans"
         font.pixelSize: Style.font.body
@@ -219,16 +220,27 @@ BarWidget {
         font.pixelSize: Style.font.displayLarge
       }
       Text {
-        visible: root.adresse !== "" && root.distance === "fermee"
+        visible: root.distance === "fermee" && (root.adresse !== "" || root.contact.distance !== true)
         width: parent.width
         wrapMode: Text.WordWrap
         textFormat: Text.PlainText
         text: root.contact.distance === true
           ? "Donnez-la à " + root.aideur + ", puis cliquez ci-dessous. Sans ce clic, personne ne peut entrer."
-          : "L'accès n'est pas encore préparé : " + root.aideur + " doit terminer ./aide-a-distance.sh."
+          : "À préparer une seule fois, avec " + (root.contact.nom || "la personne qui vous aide") + " à côté de vous :"
         color: Commons.Color.popups.text
         font.family: "Adwaita Sans"
         font.pixelSize: Style.font.body
+      }
+      Button {
+        visible: root.contact.distance !== true
+        width: parent.width
+        text: "Préparer cet ordinateur"
+        bordered: true
+        foreground: Commons.Color.accent
+        fontFamily: "Adwaita Sans"
+        fontSize: Style.font.title
+        verticalPadding: Style.space(9)
+        onClicked: root.regler("preparer")
       }
       Button {
         visible: root.contact.distance === true

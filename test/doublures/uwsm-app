@@ -1,4 +1,4 @@
 #!/bin/bash
 # Pas de systemd dans le bac à sable : l'application est lancée directement.
-while [[ ${1:-} == -* ]]; do [[ $1 == -- ]] && { shift; break; }; shift; done
+while [[ ${1:-} == -* ]]; do [[ $1 == -- ]] && { shift; break; }; [[ $1 != -p ]] || shift; shift; done
 exec "$@"

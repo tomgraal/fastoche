@@ -4,6 +4,7 @@
 #   fastoche-distance ouvrir   laisse entrer la personne qui aide, pendant deux heures
 #   fastoche-distance fermer   ferme, et coupe la connexion en cours
 #   fastoche-distance adresse  l'adresse Tailscale à donner à la personne qui aide
+#   fastoche-distance preparer relie cet ordinateur au vôtre, dans un terminal
 #   fastoche-distance entrer   appelé par sshd pour la clé de cette personne : vérifie
 #                              que c'est ouvert, et ne sait lancer que gliff-server
 #
@@ -28,6 +29,7 @@ case ${1:-} in
     # Rien si Tailscale est absent ou déconnecté.
     ip=$(timeout 5 tailscale ip -4 2>/dev/null | head -1)
     [[ $ip =~ ^100\.[0-9.]+$ ]] && echo "$(id -un)@$ip" ;;
+  preparer) exec omarchy-launch-floating-terminal-with-presentation '~/.config/fastoche/aide-a-distance.sh' ;;
   entrer)
     ouverte || refuser "l'accès n'est pas ouvert. Demandez-leur : Menu, « J'ai besoin d'aide », « Prise en main à distance »."
     # La demande est lue mot à mot, jamais exécutée telle quelle.
@@ -53,5 +55,5 @@ case ${1:-} in
     wait "$serveur"; code=$?
     if ouverte && ! pgrep -u "$(id -u)" -x gliff-server >/dev/null; then ecrire ouverte "$(fin)"; fi
     exit "$code" ;;
-  *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

@@ -58,7 +58,9 @@ ordinateurs à côté :
 
 1. sur le vôtre : `omarchy install service tailscale` (gratuit ; il relie les deux
    ordinateurs par Internet sans rien ouvrir sur la box), et ce dépôt ;
-2. sur le leur : `./aide-a-distance.sh` (l'installation le propose aussi) ;
+2. sur le leur : répondre oui à la fin de l'installation, ou plus tard `Menu` > « J'ai
+   besoin d'aide » > « Prise en main à distance » > « Préparer cet ordinateur ». La page de
+   connexion de Tailscale s'ouvre : mettez-y le même compte que chez vous ;
 3. sur le vôtre : la commande qu'il affiche, `./aider.sh compte@ordinateur`.
 
 Ensuite, quand ils appellent : ils cliquent sur `Menu` > « J'ai besoin d'aide » >

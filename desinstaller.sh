@@ -10,6 +10,7 @@ source "$ici/lib/commun.sh"
 [[ -d $AVANT/maison ]] || erreur "aucune sauvegarde dans $AVANT : fastoche n'est pas installé."
 
 [[ ! -f $CONFIG/distance ]] || "$ici/aide-a-distance.sh" retirer
+if [[ -f $ETAT/tailscale ]]; then sudo systemctl disable --now tailscaled.service; rm "$ETAT/tailscale"; fi
 
 etape "Retour au bureau d'avant"
 # L'accueil d'abord : il remettrait la barre de fastoche.

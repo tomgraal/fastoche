@@ -16,6 +16,9 @@ pendant_session() {
   entrer "gliff-server --stdio"
   verifier "fermée : personne n'entre" "[[ ! -s /tmp/lances ]]"
   cliquer 100 600; cliquer 145 22; cliquer 180 400; cliquer 200 312; sleep 0.6; photo 1-pas-preparee
+  cliquer 200 254; attendre org.omarchy.terminal; photo 1b-preparer
+  verifier "« Préparer » ouvre la préparation" '[[ $(champ org.omarchy.terminal .address) == 0x* ]] && pgrep -f fastoche/aide-a-distance.sh >/dev/null'
+  hyprctl dispatch "hl.dsp.window.close()" >/dev/null; pkill -f org.omarchy.terminal; sleep 1
 
   cliquer 1700 700; sleep 0.4
   jq '.distance = true' ~/.config/fastoche/aide.json >/tmp/a && cp /tmp/a ~/.config/fastoche/aide.json; sleep 0.8

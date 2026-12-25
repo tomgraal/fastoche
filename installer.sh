@@ -62,6 +62,7 @@ if $racine_ok; then
   etape "Paquets"
   # gvfs-gphoto2 et gvfs-afc : les photos des iPhone. ipp-usb : les imprimantes USB sans pilote.
   omarchy-pkg-add nautilus shotwell adwaita-fonts gvfs-gphoto2 gvfs-afc ipp-usb system-config-printer
+  poser_tailscale
   if [[ $(omarchy-language) != fr ]]; then
     etape "Langue française"
     omarchy-language fr
@@ -83,8 +84,8 @@ franciser_dossiers
 # Fichiers de fastoche ------------------------------------------------------------
 
 etape "Fichiers"
-rm -rf -- "$CONFIG/icones" "$CONFIG/accueil" "$CONFIG/bin"
-cp -r "$ici/config/icones" "$ici/config/accueil" "$ici/bin" "$CONFIG/"
+rm -rf -- "$CONFIG/icones" "$CONFIG/accueil" "$CONFIG/bin" "$CONFIG/lib"
+cp -r "$ici/config/icones" "$ici/config/accueil" "$ici/bin" "$ici/lib" "$ici/aide-a-distance.sh" "$CONFIG/"
 cp "$ici/config/avant.lua" "$CONFIG/"
 sed "s/@DOCK@/$((TEXTE * 51 / 12 + 8))/" "$ici/config/apres.lua" >"$CONFIG/apres.lua"
 jq -n --arg nom "$AIDE_NOM" --arg telephone "$AIDE_TELEPHONE" \
@@ -202,9 +203,9 @@ fi
 "$CONFIG/bin/fastoche-distance" fermer
 if $racine_ok && [[ -t 0 && ! -f $CONFIG/distance ]]; then
   etape "Aide à distance"
-  read -rp "Pouvoir voir et commander cet ordinateur depuis le vôtre, quand ils le demandent ? [o/N] " reponse
-  if [[ $reponse == [oOyY]* ]]; then
-    "$ici/aide-a-distance.sh" || echo "  Pas terminé : relancez ./aide-a-distance.sh quand vous voulez." >&2
+  read -rp "Pouvoir voir et commander cet ordinateur depuis le vôtre, quand ils le demandent ? [O/n] " reponse
+  if [[ $reponse != [nN]* ]]; then
+    "$ici/aide-a-distance.sh" || echo "  Pas terminé : Menu > J'ai besoin d'aide > Prise en main à distance permet de reprendre." >&2
   fi
 fi
 
