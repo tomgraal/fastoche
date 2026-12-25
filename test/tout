@@ -2,7 +2,7 @@
 # Lance les scénarios (tous, ou ceux nommés), chacun dans son bac à sable, cinq à
 # la fois : au-delà, la machine ralentit et fausse les vérifications.
 cd "$(dirname "$0")" || exit 1
-scenarios=("$@"); ((${#scenarios[@]})) || scenarios=(services banque reglages tele photos sites clics retrait applis usage dialogues barre distance appairage)
+scenarios=("$@"); ((${#scenarios[@]})) || scenarios=(services banque reglages tele photos sites clics retrait applis usage dialogues barre distance appairage manuel)
 rm -rf sortie
 for s in "${scenarios[@]}"; do
   while (($(jobs -rp | wc -l) >= 5)); do wait -n; done

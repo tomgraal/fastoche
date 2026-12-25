@@ -21,6 +21,7 @@ ShellRoot {
   ChoixBanque {}
   ChoixService {}
   Reglages {}
+  ModeEmploi {}
 
   FileView {
     path: Quickshell.shellPath("applis.json")

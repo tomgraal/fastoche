@@ -10,7 +10,7 @@ aider() { HOME=/tmp/aideur /projet/aider.sh "$@"; }
 ssh_aideur() { timeout 30 ssh -F /tmp/aideur/.ssh/fastoche.conf fastoche-maman "$@"; }
 
 pendant_session() {
-  mkdir -p /tmp/aideur
+  mkdir -p /tmp/aideur /tmp/autre
   hyprctl dismissnotify >/dev/null
   # Le bac a déjà dumbpipe : ici, comme s'il manquait.
   ( export HOME=/tmp/vide; source /projet/lib/distance.sh; command() { return 1; }; poser_dumbpipe; "$DUMBPIPE" --version ) >/sortie/telechargement.txt 2>&1
@@ -28,7 +28,7 @@ pendant_session() {
     echo "fastoche1 $(printf 'a%.0s' {1..64}) ssh-ed25519 AAAA" | timeout 15 "$DUMBPIPE" connect "$(ticket "$(identifiant "$SECRET")")" >/dev/null 2>&1 )
   sleep 1
   verifier "sans le code, on n'est pas reconnu" '[[ ! -e ~/.config/fastoche/aideur/autorise && -n $(code) ]]'
-  printf '%s\nMaman Été\n' "$mauvais" | aider >/sortie/mauvais.txt 2>&1 &
+  printf '%s\nMaman Été\n' "$mauvais" | HOME=/tmp/autre /projet/aider.sh >/sortie/mauvais.txt 2>&1 &
   printf '%s\nMaman\n' "$c" | aider >/sortie/bon.txt 2>&1
   verifier "avec le code, oui" 'jq -e .distance ~/.config/fastoche/aide.json >/dev/null && grep -q "C.est prêt" /sortie/bon.txt'
   verifier "le code ne sert qu'une fois" '[[ -z $(code) ]]'

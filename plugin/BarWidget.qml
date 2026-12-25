@@ -174,6 +174,16 @@ BarWidget {
       }
       Button {
         width: parent.width
+        text: "Mode d'emploi"
+        bordered: true
+        foreground: Commons.Color.accent
+        fontFamily: "Adwaita Sans"
+        fontSize: Style.font.title
+        verticalPadding: Style.space(9)
+        onClicked: root.lancer("quickshell ipc -p " + root.dossier + "/accueil call manuel afficher")
+      }
+      Button {
+        width: parent.width
         text: "Retour"
         fontFamily: "Adwaita Sans"
         fontSize: Style.font.title

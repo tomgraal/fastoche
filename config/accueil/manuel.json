@@ -1,0 +1,59 @@
+[
+  { "icone": "accueil", "nom": "L'écran d'accueil", "detail": "Tout part de là", "etapes": [
+    "Cliquez une seule fois sur un bouton pour l'ouvrir. S'il met un peu de temps, il écrit « Ça s'ouvre… » : attendez.",
+    "Perdu ? Cliquez sur « Accueil », tout en haut à gauche. Tout se range, rien n'est effacé.",
+    "Le rond rouge de l'accueil le ferme pour admirer le fond d'écran. « Accueil » le fait revenir.",
+    "Les petites images du bas ouvrent les mêmes applications, et ramènent celles qui sont déjà ouvertes." ] },
+  { "icone": "fenetre", "nom": "Les fenêtres", "detail": "Fermer, ranger, agrandir", "boutons": true, "etapes": [
+    "Les trois ronds sont en haut à gauche de chaque fenêtre.",
+    "Une fenêtre rangée n'est pas fermée : cliquez sur son image, en bas, pour la retrouver.",
+    "Pour déplacer une fenêtre, gardez le bouton de la souris appuyé sur la bande du haut, et glissez." ] },
+  { "icone": "internet", "nom": "Internet", "detail": "Faire une recherche", "etapes": [
+    "Cliquez sur « Internet », puis dans la longue case du haut.",
+    "Tapez ce que vous cherchez, par exemple « horaires pharmacie », et appuyez sur la touche Entrée.",
+    "La flèche ← en haut à gauche revient à la page d'avant.",
+    "Une page demande d'accepter des cookies ? « Tout refuser » convient très bien." ] },
+  { "icone": "banque", "nom": "Banque et services", "detail": "Impôts, santé, retraite…", "etapes": [
+    "Passez toujours par les boutons « Banque », « Impôts » et « Services publics » : ils mènent aux vrais sites.",
+    "La première fois, « Banque » vous demande de choisir la vôtre. Vous pouvez en ajouter plusieurs.",
+    "Votre identifiant et votre mot de passe se tapent là, et nulle part ailleurs.",
+    "Quand vous avez fini, cliquez sur « Se déconnecter », puis fermez avec le rond rouge." ] },
+  { "icone": "photos", "nom": "Les photos", "detail": "Et celles du téléphone", "etapes": [
+    "« Photos » montre toutes les images du dossier Images. Cliquez deux fois sur une photo pour la voir en grand.",
+    "Pour celles du téléphone : « Menu », « Réglages », « Téléphone », et suivez les étapes.",
+    "Dans la fenêtre du téléphone, choisissez les photos, puis glissez-les sur « Images », à gauche.",
+    "Elles apparaissent ensuite toutes seules dans « Photos »." ] },
+  { "icone": "documents", "nom": "Les documents", "detail": "Retrouver un fichier", "etapes": [
+    "Cliquez sur « Documents » : tous vos dossiers sont là.",
+    "Ce que vous prenez sur Internet, une facture par exemple, arrive dans « Téléchargements ».",
+    "Vous ne le trouvez pas ? Cliquez sur la loupe et tapez un mot de son nom.",
+    "Un fichier supprimé va dans la « Corbeille », à gauche. On peut encore l'y reprendre." ] },
+  { "icone": "copier", "nom": "Copier un texte", "detail": "Le reprendre ailleurs", "etapes": [
+    "Passez la souris sur le texte en gardant son bouton gauche appuyé : le texte change de couleur.",
+    "Faites un clic droit dessus, puis « Copier ».",
+    "Allez là où vous le voulez, faites un clic droit, puis « Coller »." ] },
+  { "icone": "imprimante", "nom": "Imprimer", "detail": "Une page ou un document", "etapes": [
+    "Allumez l'imprimante et vérifiez qu'il y a du papier.",
+    "Gardez la touche Ctrl appuyée et tapez P.",
+    "Vérifiez le nom de l'imprimante, puis cliquez sur « Imprimer ».",
+    "Elle n'est pas dans la liste ? « Menu », « Réglages », « Imprimante » permet de l'ajouter." ] },
+  { "icone": "loupe", "nom": "Voir et entendre", "detail": "Taille du texte, volume", "etapes": [
+    "C'est écrit trop petit ? « Menu », puis « Voir plus gros ». Recommencez si besoin.",
+    "« Voir plus petit » revient en arrière.",
+    "Pour le son, cliquez sur le haut-parleur, en haut à droite." ] },
+  { "icone": "arnaque", "nom": "Éviter les arnaques", "detail": "Reconnaître un piège", "etapes": [
+    "Un message fait peur, dit que l'ordinateur a un virus ou donne un numéro à appeler ? C'est faux. Fermez, ou cliquez sur « Accueil ».",
+    "Votre banque, les impôts et la police ne demandent jamais un mot de passe ou un code, ni par téléphone ni par message.",
+    "Ne laissez jamais un inconnu prendre la main sur l'ordinateur, même s'il est très gentil ou très pressé.",
+    "Un doute ? Ne payez rien, ne tapez rien, et appelez la personne qui vous aide." ] },
+  { "icone": "aide", "nom": "Se faire aider", "detail": "Appeler, être dépanné", "etapes": [
+    "Cliquez sur « Menu », puis « J'ai besoin d'aide » : le numéro à appeler est écrit en grand.",
+    "Si cette personne veut voir votre écran, cliquez sur « Prise en main à distance », puis sur « Laisser … prendre la main ».",
+    "« Écran partagé » s'affiche en rouge en haut tant qu'elle peut vous voir.",
+    "Pour arrêter, cliquez dessus. Sinon, tout se referme au bout de deux heures." ] },
+  { "icone": "eteindre", "nom": "Éteindre", "detail": "Ou faire une pause", "etapes": [
+    "Cliquez sur « Menu », puis « Éteindre l'ordinateur ». N'enlevez pas la prise avant que l'écran soit noir.",
+    "Pour une pause, « Mettre en veille » suffit : tout reste comme vous l'avez laissé.",
+    "Au bout d'une demi-heure sans y toucher, l'ordinateur se verrouille. Tapez votre mot de passe, puis Entrée.",
+    "Quelque chose ne va pas ? « Redémarrer » règle beaucoup de petits soucis." ] }
+]
