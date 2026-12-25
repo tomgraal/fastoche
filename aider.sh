@@ -1,8 +1,8 @@
 #!/bin/bash
 # Voir et commander leur ordinateur depuis le VÔTRE.
 #
-#   ./aider.sh compte@ordinateur          la commande exacte est donnée par
-#                                         ./aide-a-distance.sh, lancé chez eux
+#   ./aider.sh compte@ordinateur          l'adresse affichée chez eux : Menu > J'ai
+#                                         besoin d'aide > Prise en main à distance
 #   ./aider.sh compte@ordinateur --cle    renvoie votre clé
 #
 # Les options suivantes vont à gliff. Maj+Échap rend le clavier à votre ordinateur.
@@ -29,7 +29,8 @@ if ! grep -qsxF "Host fastoche-$machine" "$reglages"; then
 fi
 if $nouvelle; then
   echo "Votre clé : $(ssh-keygen -lf "$cle.pub")"
-  if [[ $machine =~ ^[0-9.]+$ ]]; then
+  # 100.64.0.0/10 : une adresse Tailscale ; les autres sont celles du réseau de la maison.
+  if [[ $machine =~ ^[0-9.]+$ && ! $machine =~ ^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\. ]]; then
     echo "À coller chez eux :"; cat "$cle.pub"
   elif command -v tailscale >/dev/null; then
     tailscale file cp "$cle.pub" "$machine:" 2>/dev/null || sudo tailscale file cp "$cle.pub" "$machine:"

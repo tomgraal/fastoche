@@ -7,8 +7,8 @@
 #   ./aide-a-distance.sh --cle "ssh-…"    donner la clé au lieu de l'attendre
 #   ./aide-a-distance.sh retirer          tout enlever
 #
-# Ensuite rien n'est ouvert : ils cliquent sur Menu > J'ai besoin d'aide > « Laisser
-# … prendre la main », et seule la clé donnée ici peut alors voir l'écran.
+# Ensuite rien n'est ouvert : ils cliquent sur Menu > J'ai besoin d'aide > « Prise
+# en main à distance » > « Laisser … prendre la main ». Seule la clé donnée ici entre.
 set -euo pipefail
 ici=$(cd "$(dirname "$0")" && pwd)
 source "$ici/lib/commun.sh"
@@ -72,7 +72,7 @@ if $par_internet; then
   echo "Ouvrez l'adresse qui s'affiche et connectez-vous avec VOTRE compte Tailscale,"
   echo "le même que sur votre ordinateur (gratuit). Rien ne s'affiche si c'est déjà fait."
   sudo tailscale up
-  machine=$(tailscale status --json | jq -r '.Self.DNSName | split(".")[0]')
+  machine=$(tailscale ip -4 | head -1)
 else
   machine=$(ip -4 route get 192.0.2.1 | sed -n 's/.* src \([0-9.]*\).*/\1/p')
 fi
@@ -130,6 +130,6 @@ touch "$CONFIG/distance"
 bouton true
 
 etape "C'est prêt."
-echo "Quand ils auront besoin de vous : Menu > J'ai besoin d'aide > « prendre la main »."
+echo "Quand ils auront besoin de vous : Menu > J'ai besoin d'aide > « Prise en main à distance »."
 echo "Puis, sur votre ordinateur : ./aider.sh $USER@$machine"
-! $par_internet || echo "Sur https://login.tailscale.com, désactivez l'expiration de la clé de « $machine », sinon l'accès s'arrête au bout de six mois."
+! $par_internet || echo "Sur https://login.tailscale.com, désactivez l'expiration de la clé de « $(uname -n) », sinon l'accès s'arrête au bout de six mois."

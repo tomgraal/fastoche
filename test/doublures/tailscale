@@ -1,0 +1,4 @@
+#!/bin/bash
+# Un Tailscale connecté si le scénario lui a donné une adresse.
+echo "$*" >>/tmp/tailscale-appels
+[[ $1 != ip ]] || cat /tmp/adresse-tailscale 2>/dev/null

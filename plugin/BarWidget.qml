@@ -13,7 +13,7 @@ BarWidget {
 
   readonly property string dossier: Quickshell.env("HOME") + "/.config/fastoche"
   property bool popupOpen: false
-  property bool aide: false
+  property string page: "menu" // menu, aide ou distance
   property var contact: ({})
   function close() { popupOpen = false }
 
@@ -32,6 +32,19 @@ BarWidget {
   // L'aide à distance : fermee, ouverte (on peut entrer) ou connectee (on regarde).
   property string distance: "fermee"
   readonly property string aideur: root.contact.nom || "La personne qui vous aide"
+  // L'adresse Tailscale, demandée à chaque ouverture de la page ; vide s'il n'y en a pas.
+  property string adresse: ""
+  property bool cherche: false
+  function montrerDistance() {
+    root.page = "distance"
+    root.cherche = true
+    lireAdresse.running = true
+  }
+  Process {
+    id: lireAdresse
+    command: [root.dossier + "/bin/fastoche-distance", "adresse"]
+    stdout: StdioCollector { onStreamFinished: { root.adresse = text.trim(); root.cherche = false } }
+  }
   function regler(action) { root.lancer(root.dossier + "/bin/fastoche-distance " + action) }
   FileView {
     path: Quickshell.env("HOME") + "/.local/state/fastoche/distance.json"
@@ -58,7 +71,7 @@ BarWidget {
       bar: root.bar
       fontFamily: "Adwaita Sans"
       text: "Menu"
-      onPressed: { root.aide = false; root.popupOpen = !root.popupOpen }
+      onPressed: { root.page = "menu"; root.popupOpen = !root.popupOpen }
     }
     // Toujours sous leurs yeux tant que l'accès est ouvert.
     WidgetButton {
@@ -79,11 +92,11 @@ BarWidget {
     owner: root
     open: root.popupOpen
     contentWidth: popup.fittedContentWidth(Style.space(270))
-    contentHeight: popup.fittedContentHeight(root.aide ? pageAide.implicitHeight : pageMenu.implicitHeight)
+    contentHeight: popup.fittedContentHeight((root.page === "menu" ? pageMenu : root.page === "aide" ? pageAide : pageDistance).implicitHeight)
 
     Column {
       id: pageMenu
-      visible: !root.aide
+      visible: root.page === "menu"
       width: parent.width
       spacing: Style.space(2)
 
@@ -109,14 +122,14 @@ BarWidget {
           fontSize: Style.font.title
           iconSize: Style.font.iconLarge
           verticalPadding: Style.space(9)
-          onClicked: modelData.commande ? root.lancer(modelData.commande) : root.aide = true
+          onClicked: modelData.commande ? root.lancer(modelData.commande) : root.page = "aide"
         }
       }
     }
 
     Column {
       id: pageAide
-      visible: root.aide
+      visible: root.page === "aide"
       width: parent.width
       spacing: Style.space(10)
 
@@ -147,12 +160,72 @@ BarWidget {
         font.family: "Adwaita Sans"
         font.pixelSize: Style.font.body
       }
+      Button {
+        width: parent.width
+        text: "Prise en main à distance"
+        bordered: true
+        foreground: Commons.Color.accent
+        fontFamily: "Adwaita Sans"
+        fontSize: Style.font.title
+        verticalPadding: Style.space(9)
+        onClicked: root.montrerDistance()
+      }
+      Button {
+        width: parent.width
+        text: "Retour"
+        fontFamily: "Adwaita Sans"
+        fontSize: Style.font.title
+        verticalPadding: Style.space(9)
+        onClicked: root.page = "menu"
+      }
+    }
+
+    Column {
+      id: pageDistance
+      visible: root.page === "distance"
+      width: parent.width
+      spacing: Style.space(10)
+
       Text {
-        visible: root.contact.distance === true && root.distance === "fermee"
         width: parent.width
         wrapMode: Text.WordWrap
         textFormat: Text.PlainText
-        text: root.aideur + " peut voir et réparer cet ordinateur de loin :"
+        text: "Prise en main à distance"
+        color: Commons.Color.popups.text
+        font.family: "Adwaita Sans"
+        font.pixelSize: Style.font.heading
+        font.bold: true
+      }
+      Text {
+        width: parent.width
+        wrapMode: Text.WordWrap
+        textFormat: Text.PlainText
+        text: root.adresse ? "L'adresse de cet ordinateur :" : root.cherche ? "Recherche de l'adresse…"
+          : "Cet ordinateur n'a pas encore d'adresse. " + root.aideur + " doit d'abord le relier à Tailscale, avec ./aide-a-distance.sh."
+        color: Commons.Color.popups.text
+        font.family: "Adwaita Sans"
+        font.pixelSize: Style.font.body
+      }
+      // Réduite s'il le faut : elle doit rester entière, sur une ligne.
+      Text {
+        visible: root.adresse !== ""
+        width: parent.width
+        fontSizeMode: Text.HorizontalFit
+        minimumPixelSize: Style.font.body
+        textFormat: Text.PlainText
+        text: root.adresse
+        color: Commons.Color.accent
+        font.family: "Adwaita Sans"
+        font.pixelSize: Style.font.displayLarge
+      }
+      Text {
+        visible: root.adresse !== "" && root.distance === "fermee"
+        width: parent.width
+        wrapMode: Text.WordWrap
+        textFormat: Text.PlainText
+        text: root.contact.distance === true
+          ? "Donnez-la à " + root.aideur + ", puis cliquez ci-dessous. Sans ce clic, personne ne peut entrer."
+          : "L'accès n'est pas encore préparé : " + root.aideur + " doit terminer ./aide-a-distance.sh."
         color: Commons.Color.popups.text
         font.family: "Adwaita Sans"
         font.pixelSize: Style.font.body
@@ -174,7 +247,7 @@ BarWidget {
         fontFamily: "Adwaita Sans"
         fontSize: Style.font.title
         verticalPadding: Style.space(9)
-        onClicked: root.aide = false
+        onClicked: root.page = "aide"
       }
     }
   }

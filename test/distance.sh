@@ -15,11 +15,16 @@ pendant_session() {
   verifier "fermée au départ" "[[ $(etat) == fermee ]]"
   entrer "gliff-server --stdio"
   verifier "fermée : personne n'entre" "[[ ! -s /tmp/lances ]]"
-  cliquer 100 600; cliquer 145 22; cliquer 180 400; sleep 0.6; photo 1-pas-preparee
+  cliquer 100 600; cliquer 145 22; cliquer 180 400; cliquer 200 312; sleep 0.6; photo 1-pas-preparee
 
   cliquer 1700 700; sleep 0.4
   jq '.distance = true' ~/.config/fastoche/aide.json >/tmp/a && cp /tmp/a ~/.config/fastoche/aide.json; sleep 0.8
+  echo 100.101.102.103 >/tmp/adresse-tailscale
+  verifier "l'adresse à donner" '[[ $("$d" adresse) == "$(id -un)@100.101.102.103" ]]'
+  ( cd /projet; mkdir -p /tmp/aideur; HOME=/tmp/aideur ./aider.sh parent@100.101.102.103 >/sortie/aider.txt 2>&1 )
+  verifier "ma clé part par Tailscale à cette adresse" "grep -q 'file cp .*fastoche.pub 100.101.102.103:' /tmp/tailscale-appels"
   cliquer 145 22; cliquer 180 400; sleep 0.6; photo 2-aide
+  cliquer 200 312; sleep 1; photo 2b-adresse
   cliquer 200 370; sleep 1; photo 3-ouverte
   verifier "leur bouton ouvre l'accès" '[[ $(etat) == ouverte ]]'
 

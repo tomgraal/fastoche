@@ -62,7 +62,8 @@ ordinateurs à côté :
 3. sur le vôtre : la commande qu'il affiche, `./aider.sh compte@ordinateur`.
 
 Ensuite, quand ils appellent : ils cliquent sur `Menu` > « J'ai besoin d'aide » >
-« Laisser … prendre la main », et vous relancez `./aider.sh compte@ordinateur`. Leur écran
+« Prise en main à distance » (l'adresse à vous donner s'y affiche) > « Laisser … prendre
+la main », et vous relancez `./aider.sh compte@ordinateur`. Leur écran
 s'ouvre dans une fenêtre, avec la souris et le clavier.
 
 - Fermé par défaut, et de nouveau fermé au bout de deux heures ou au redémarrage.
