@@ -39,7 +39,12 @@ if [[ ! -f $CONFIG/reglages.conf ]]; then
       sed -i "s|^$1=.*|$1=\"$reponse\"|" "$CONFIG/reglages.conf"
     }
     echo "Quelques questions (Entrée pour passer) :"
-    demander COURRIER_URL "Adresse de leur messagerie ?"
+    until
+      read -rp "Site où ils lisent leur courrier (exemple : mail.google.com) ? " site
+      site=${site#http://}; site=${site#https://}
+      [[ $site =~ ^([[:alnum:]._/?=-]+\.[[:alnum:]._/?=-]+)?$ ]]
+    do echo "  Tapez l'adresse du site, pas leur adresse e-mail."; done
+    sed -i "s|^COURRIER_URL=.*|COURRIER_URL=\"${site:+https://$site}\"|" "$CONFIG/reglages.conf"
     demander AIDE_NOM "Prénom de la personne à appeler en cas de souci ?"
     demander AIDE_TELEPHONE "Son numéro de téléphone ?"
   fi
@@ -48,7 +53,7 @@ BANQUE_URL="" COURRIER_URL="" AIDE_NOM="" AIDE_TELEPHONE="" TEXTE=15
 source "$CONFIG/reglages.conf"
 [[ $TEXTE =~ ^[0-9]+$ ]] && ((TEXTE >= 12 && TEXTE <= 20)) || erreur "TEXTE doit être un nombre entre 12 et 20."
 for url in "$BANQUE_URL" "$COURRIER_URL"; do
-  [[ -z $url || $url =~ ^https://[^[:space:]]+$ ]] || erreur "l'adresse « $url » doit commencer par https://"
+  [[ -z $url || $url =~ ^https://[^[:space:]]+$ ]] || erreur "l'adresse « $url » doit commencer par https:// (dans $CONFIG/reglages.conf)."
 done
 
 # Paquets, langue et navigateur -------------------------------------------------
