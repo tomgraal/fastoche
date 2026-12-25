@@ -77,6 +77,9 @@ fi
 etape "Sauvegarde du bureau actuel"
 sauvegarder
 
+etape "Dossiers en français"
+franciser_dossiers
+
 # Fichiers de siiimple ------------------------------------------------------------
 
 etape "Fichiers"
@@ -171,6 +174,7 @@ dofile(os.getenv("HOME") .. "/.config/siiimple/apres.lua")
 -- siiimple-fin
 FIN
 
+retirer_conseils
 omarchy-display-text-size "$TEXTE" >/dev/null
 # Remettre le même thème ferait passer Omarchy au fond d'écran suivant.
 fond=""

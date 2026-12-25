@@ -23,6 +23,11 @@ sur un Mac.
 
 ## Essayer d'abord
 
+**Toute l'installation, sur un ordinateur vierge :** `./machine-virtuelle` allume un
+Omarchy neuf dans une fenêtre (compte et mot de passe : ceux choisis pendant son
+installation). `garder` retient un état, `revenir` y retourne, `supprimer` efface tout.
+
+**Seulement le résultat :**
 Sur un ordinateur Omarchy, `./essayer` ouvre ce bureau dans une fenêtre, sans rien
 installer. Tout est oublié quand on ferme la fenêtre.
 

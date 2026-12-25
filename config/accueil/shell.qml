@@ -54,7 +54,7 @@ ShellRoot {
 
       // Tout suit la hauteur de l'écran, du petit portable au grand moniteur.
       readonly property real u: Math.max(0.6, Math.min(height / 900, width / 1300))
-      readonly property int colonnes: Math.min(4, Math.max(1, racine.applis.length))
+      readonly property int colonnes: racine.applis.length > 8 ? 5 : Math.min(4, Math.max(1, racine.applis.length))
 
       Rectangle {
         anchors.centerIn: parent

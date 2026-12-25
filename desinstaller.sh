@@ -23,6 +23,12 @@ for chemin in "${MODIFIES[@]}"; do
   cp -a "$AVANT/maison/$chemin" "$HOME/$chemin"
 done
 
+if [[ -f $AVANT/dossiers ]]; then
+  while read -r anglais francais; do
+    [[ ! -d $HOME/$francais || -e $HOME/$anglais ]] || mv "$HOME/$francais" "$HOME/$anglais"
+  done <"$AVANT/dossiers"
+fi
+
 pkill -f "quickshell -n -p $CONFIG/accueil" 2>/dev/null || true
 rm -rf -- "$PLUGIN" "$ICONES"/siiimple-*.svg
 

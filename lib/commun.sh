@@ -24,6 +24,10 @@ MODIFIES=(
   .config/ghostty/config
   .config/mimeapps.list
   .local/share/applications
+  .config/user-dirs.dirs
+  .config/user-dirs.locale
+  .config/gtk-3.0/bookmarks
+  .hidden
   .local/state/omarchy/toggles/hypr
 )
 
@@ -57,6 +61,38 @@ sauvegarder() {
     printf '%s %s %s\n' "$partie" "$cle" "$(shotwell get "$partie" "$cle")"
   done < <(printf '%s\n' "${SHOTWELL[@]}") >"$travail/shotwell"
   mv "$travail" "$AVANT"
+}
+
+# Omarchy nomme les dossiers personnels en anglais, quelle que soit la langue.
+DOSSIERS=("DOWNLOAD Downloads Téléchargements" "MUSIC Music Musique" "PICTURES Pictures Images" "VIDEOS Videos Vidéos")
+favori() { printf 'file://%s/%s' "$HOME" "$(jq -rn --arg d "$1" '$d | @uri')"; }
+
+# Donne leur nom français aux dossiers restés à leur nom d'origine.
+franciser_dossiers() {
+  local cle anglais francais favoris=$HOME/.config/gtk-3.0/bookmarks
+  while read -r cle anglais francais; do
+    [[ -d $HOME/$anglais && ! -L $HOME/$anglais && ! -e $HOME/$francais && $(xdg-user-dir "$cle") == "$HOME/$anglais" ]] || continue
+    mv "$HOME/$anglais" "$HOME/$francais"
+    xdg-user-dirs-update --set "$cle" "$HOME/$francais"
+    printf '%s %s\n' "$anglais" "$francais" >>"$AVANT/dossiers"
+    [[ ! -f $favoris ]] || sed -i "s|^$(favori "$anglais")\b.*|$(favori "$francais")|" "$favoris"
+  done < <(printf '%s\n' "${DOSSIERS[@]}")
+  printf 'fr_FR\n' >"$HOME/.config/user-dirs.locale"
+  # Les dossiers d'un développeur, et celui-ci : gardés, mais hors de la vue.
+  xdg-user-dirs-update --set PROJECTS "$HOME" 2>/dev/null || true
+  for anglais in Projects Work siiimple; do
+    grep -qxF "$anglais" "$HOME/.hidden" 2>/dev/null || printf '%s\n' "$anglais" >>"$HOME/.hidden"
+  done
+}
+
+# Les conseils d'accueil d'Omarchy (raccourcis, thèmes, agent) restent affichés
+# jusqu'à ce qu'on clique dessus, et ne parlent pas à vos parents.
+retirer_conseils() {
+  local conseil
+  for conseil in agent-setup-invitation fingerprint-setup-invitation; do omarchy-done mark "$conseil" 2>/dev/null || true; done
+  for conseil in theme keybindings agent fingerprint; do
+    omarchy-notification-dismiss "$(omarchy-i18n "firstRun.${conseil}Title")" >/dev/null 2>&1 || true
+  done
 }
 
 retirer_blocs() { sed -i '/^-- siiimple-debut$/,/^-- siiimple-fin$/d' "$HYPR"; }
