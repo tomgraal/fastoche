@@ -9,6 +9,8 @@ source "$ici/lib/commun.sh"
 ((EUID != 0)) || erreur "lancez ce script avec le compte concerné, pas en root."
 [[ -d $AVANT/maison ]] || erreur "aucune sauvegarde dans $AVANT : fastoche n'est pas installé."
 
+[[ ! -f $CONFIG/distance ]] || "$ici/aide-a-distance.sh" retirer
+
 etape "Retour au bureau d'avant"
 # L'accueil d'abord : il remettrait la barre de fastoche.
 pkill -f "quickshell -n -p $CONFIG/accueil" 2>/dev/null || true

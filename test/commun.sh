@@ -25,6 +25,8 @@ avant_session() {
   # L'échelle d'un portable courant ; l'écran invisible n'a pas de taille en
   # centimètres et Omarchy choisirait le double.
   echo 'hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1.25 })' >>~/.config/hypr/monitors.lua
+  # Sans journal, une erreur de nos réglages passerait inaperçue.
+  echo 'hl.config({ debug = { disable_logs = false } })' >>~/.config/hypr/monitors.lua
   { empreinte; barre; } >/tmp/avant.txt
   /projet/installer.sh --sans-root >/sortie/installation.log 2>&1
   verifier "installation" "(( $? == 0 ))"

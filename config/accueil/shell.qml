@@ -42,11 +42,25 @@ ShellRoot {
     onTriggered: Quickshell.execDetached([Quickshell.shellPath("../bin/fastoche-barre")])
   }
 
+  // L'aide à distance se referme seule au bout de deux heures.
+  property var distance: ({})
+  FileView {
+    path: Quickshell.env("HOME") + "/.local/state/fastoche/distance.json"
+    printErrors: false
+    watchChanges: true
+    onFileChanged: reload()
+    onLoaded: { try { racine.distance = JSON.parse(text()) } catch (e) { racine.distance = {} } }
+  }
+
   Timer {
     interval: 20000
     running: true
     repeat: true
-    onTriggered: racine.maintenant = new Date()
+    onTriggered: {
+      racine.maintenant = new Date()
+      if (racine.distance.fin > 0 && racine.distance.fin * 1000 < Date.now())
+        Quickshell.execDetached([Quickshell.shellPath("../bin/fastoche-distance"), "fermer"])
+    }
   }
 
   Variants {

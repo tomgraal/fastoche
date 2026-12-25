@@ -75,6 +75,7 @@ if [[ ! -f $disque ]]; then
 fi
 
 # AFFICHAGE=aucun : sans fenêtre, pilotée par la prise « commandes » (tests).
+# PORT_SSH=2222 : le serveur SSH de la machine, vu d'ici sur ce port (aide à distance).
 if [[ ${AFFICHAGE:-} == aucun ]]; then affichage=(-device virtio-vga -display none)
 else affichage=(-device virtio-vga-gl -display gtk,gl=on,zoom-to-fit=on); fi
 cd "$vm"
@@ -86,5 +87,5 @@ avec_qemu qemu-system-x86_64 \
   -drive if=none,id=cd,media=cdrom,readonly=on,file="$iso" -device ide-cd,drive=cd,bootindex=1 \
   "${affichage[@]}" -device qemu-xhci -device usb-tablet \
   -audiodev pipewire,id=son -device ich9-intel-hda -device hda-duplex,audiodev=son \
-  -nic "user,model=virtio-net-pci,guestfwd=tcp:10.0.2.100:9418-cmd:git -c safe.directory=* daemon --inetd --export-all --base-path=$(dirname "$ici") $ici" \
+  -nic "user,model=virtio-net-pci,guestfwd=tcp:10.0.2.100:9418-cmd:git -c safe.directory=* daemon --inetd --export-all --base-path=$(dirname "$ici") $ici${PORT_SSH:+,hostfwd=tcp:127.0.0.1:$PORT_SSH-:22}" \
   -qmp unix:commandes,server=on,wait=off

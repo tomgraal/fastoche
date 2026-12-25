@@ -119,7 +119,7 @@ Scope {
             { icone: "wifi", nom: "Wi-Fi", detail: "Choisir la connexion à Internet", commande: ["omarchy-shell", "omarchy.network", "open"] },
             { icone: "son", nom: "Son", detail: "Volume, haut-parleurs, micro", commande: ["omarchy-shell", "omarchy.audio", "open"] },
             { icone: "bluetooth", nom: "Bluetooth", detail: "Écouteurs, enceinte, souris sans fil", commande: ["omarchy-shell", "omarchy.bluetooth", "open"] },
-            { icone: "reglages", nom: "Tous les réglages", detail: "Pour la personne qui vous dépanne", commande: ["omarchy-menu", "setup"] }
+            { icone: "reglages", nom: "Tous les réglages", detail: "Pour la personne qui vous dépanne", commande: ["omarchy-menu", "summon", "setup"] }
           ]
           Bouton {
             required property var modelData

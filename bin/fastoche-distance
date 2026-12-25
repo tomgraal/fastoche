@@ -1,0 +1,52 @@
+#!/bin/bash
+# L'aide à distance, fermée tant qu'ils ne l'ouvrent pas eux-mêmes.
+#
+#   fastoche-distance ouvrir   laisse entrer la personne qui aide, pendant deux heures
+#   fastoche-distance fermer   ferme, et coupe la connexion en cours
+#   fastoche-distance entrer   appelé par sshd pour la clé de cette personne : vérifie
+#                              que c'est ouvert, et ne sait lancer que gliff-server
+#
+# La barre et l'accueil lisent distance.json : {"etat": fermee|ouverte|connectee, "fin": secondes}
+etat=$HOME/.local/state/fastoche/distance.json
+mkdir -p "${etat%/*}"
+
+ecrire() { # <etat> <fin>
+  local neuf
+  neuf=$(mktemp "$etat.XXXXXX") && printf '{"etat":"%s","fin":%d}\n' "$1" "$2" >"$neuf" && mv "$neuf" "$etat"
+}
+fin() { local f; f=$(jq -r '.fin // 0' "$etat" 2>/dev/null); [[ $f =~ ^[0-9]+$ ]] && echo "$f" || echo 0; }
+ouverte() { (($(fin) > $(date +%s))); }
+refuser() { echo "Fastoche : $1" >&2; logger -t fastoche-distance "refusé : $1" 2>/dev/null; exit 1; }
+
+case ${1:-} in
+  ouvrir) ecrire ouverte $(($(date +%s) + 7200)) ;;
+  fermer)
+    ecrire fermee 0
+    pkill -u "$(id -u)" -x gliff-server || true ;;
+  entrer)
+    ouverte || refuser "l'accès n'est pas ouvert. Demandez-leur : Menu, « J'ai besoin d'aide », « prendre la main »."
+    # La demande est lue mot à mot, jamais exécutée telle quelle.
+    read -ra mots <<<"${SSH_ORIGINAL_COMMAND:-}"
+    [[ ${mots[0]:-} == gliff-server ]] || refuser "seul le partage d'écran est permis."
+    stdio=
+    for ((i = 1; i < ${#mots[@]}; i++)); do
+      case ${mots[i]} in
+        --stdio) stdio=oui ;;
+        --headless | --low-bandwidth | --full-chroma) ;;
+        --output | --bitrate | --video | --capture)
+          i=$((i + 1))
+          [[ ${mots[i]:-} =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || refuser "option inattendue." ;;
+        *) refuser "option inattendue." ;;
+      esac
+    done
+    [[ -n $stdio ]] || refuser "seul le partage d'écran est permis."
+    gliff-server "${mots[@]:1}" <&0 &
+    serveur=$!
+    trap 'kill "$serveur" 2>/dev/null' HUP TERM INT
+    # Refermé entre-temps ? Alors personne n'entre.
+    if ouverte; then ecrire connectee "$(fin)"; else kill "$serveur"; fi
+    wait "$serveur"; code=$?
+    if ouverte && ! pgrep -u "$(id -u)" -x gliff-server >/dev/null; then ecrire ouverte "$(fin)"; fi
+    exit "$code" ;;
+  *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

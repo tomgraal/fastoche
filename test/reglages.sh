@@ -52,5 +52,8 @@ F
   hyprctl clients -j | jq -r '.[].class' >/sortie/classes.txt; photo 6-imprimante
   verifier "Imprimante s'ouvre" "grep -qi printer /sortie/classes.txt"
   $b/fastoche-accueil; sleep 1
+  page reglages; cliquer 1300 740; sleep 1.5; photo 8-tous
+  verifier "« Tous les réglages » ouvre le menu d'Omarchy" "hyprctl layers | grep -q 'namespace: omarchy-menu'"
+  omarchy-menu close >/dev/null 2>&1; sleep 0.5
   for p in network audio bluetooth; do omarchy-shell omarchy.$p open >/sortie/$p.txt 2>&1; sleep 1; photo 7-$p; omarchy-shell omarchy.$p hide >/dev/null 2>&1; sleep 0.4; done
 }

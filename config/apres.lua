@@ -127,7 +127,7 @@ local vues = {}
 hl.timer(function()
   local suivantes = {}
   for _, f in ipairs(hl.get_windows()) do
-    if f.floating and (f.fullscreen or 0) == 0 and f.workspace and f.workspace.id >= 1 then
+    if f.floating and (f.fullscreen or 0) == 0 and f.workspace and (f.workspace.id or 0) >= 1 then
       local taille = f.size.x .. "x" .. f.size.y
       local vue = vues[f.address] or {}
       local p = taille == vue.taille and taille ~= vue.faite and grande_place(f)
@@ -226,6 +226,9 @@ end
 -- Pour la personne qui dépanne : impossibles à taper par accident.
 o.bind("SUPER + CTRL + ALT + T", "Dépannage : terminal", o.launch_terminal())
 o.bind("SUPER + CTRL + ALT + M", "Dépannage : menu Omarchy", { menu = "root" })
+
+-- L'aide à distance repart toujours fermée.
+o.exec_on_start(os.getenv("HOME") .. "/.config/fastoche/bin/fastoche-distance fermer")
 
 -- Écran d'accueil -----------------------------------------------------------
 

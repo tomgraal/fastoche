@@ -29,6 +29,18 @@ BarWidget {
     onLoaded: root.contact = JSON.parse(text())
   }
 
+  // L'aide à distance : fermee, ouverte (on peut entrer) ou connectee (on regarde).
+  property string distance: "fermee"
+  readonly property string aideur: root.contact.nom || "La personne qui vous aide"
+  function regler(action) { root.lancer(root.dossier + "/bin/fastoche-distance " + action) }
+  FileView {
+    path: Quickshell.env("HOME") + "/.local/state/fastoche/distance.json"
+    printErrors: false
+    watchChanges: true
+    onFileChanged: reload()
+    onLoaded: { try { root.distance = JSON.parse(text()).etat } catch (e) { root.distance = "fermee" } }
+  }
+
   Row {
     id: boutons
     anchors.fill: parent
@@ -47,6 +59,16 @@ BarWidget {
       fontFamily: "Adwaita Sans"
       text: "Menu"
       onPressed: { root.aide = false; root.popupOpen = !root.popupOpen }
+    }
+    // Toujours sous leurs yeux tant que l'accès est ouvert.
+    WidgetButton {
+      visible: root.distance !== "fermee"
+      height: root.height
+      bar: root.bar
+      fontFamily: "Adwaita Sans"
+      active: true
+      text: root.aideur + (root.distance === "connectee" ? " voit votre écran" : " peut se connecter") + "  —  Arrêter"
+      onPressed: root.regler("fermer")
     }
   }
 
@@ -124,6 +146,27 @@ BarWidget {
         color: Commons.Color.popups.text
         font.family: "Adwaita Sans"
         font.pixelSize: Style.font.body
+      }
+      Text {
+        visible: root.contact.distance === true && root.distance === "fermee"
+        width: parent.width
+        wrapMode: Text.WordWrap
+        textFormat: Text.PlainText
+        text: root.aideur + " peut voir et réparer cet ordinateur de loin :"
+        color: Commons.Color.popups.text
+        font.family: "Adwaita Sans"
+        font.pixelSize: Style.font.body
+      }
+      Button {
+        visible: root.contact.distance === true
+        width: parent.width
+        text: root.distance === "fermee" ? "Laisser " + (root.contact.nom || "cette personne") + " prendre la main" : "Arrêter la prise en main"
+        bordered: true
+        foreground: Commons.Color.accent
+        fontFamily: "Adwaita Sans"
+        fontSize: Style.font.title
+        verticalPadding: Style.space(9)
+        onClicked: root.regler(root.distance === "fermee" ? "ouvrir" : "fermer")
       }
       Button {
         width: parent.width

@@ -87,7 +87,8 @@ rm -rf -- "$CONFIG/icones" "$CONFIG/accueil" "$CONFIG/bin"
 cp -r "$ici/config/icones" "$ici/config/accueil" "$ici/bin" "$CONFIG/"
 cp "$ici/config/avant.lua" "$CONFIG/"
 sed "s/@DOCK@/$((TEXTE * 51 / 12 + 8))/" "$ici/config/apres.lua" >"$CONFIG/apres.lua"
-jq -n --arg nom "$AIDE_NOM" --arg telephone "$AIDE_TELEPHONE" '$ARGS.named' >"$CONFIG/aide.json"
+jq -n --arg nom "$AIDE_NOM" --arg telephone "$AIDE_TELEPHONE" \
+  --argjson distance "$([[ -f $CONFIG/distance ]] && echo true || echo false)" '$ARGS.named' >"$CONFIG/aide.json"
 
 rm -rf -- "$PLUGIN" "$THEME"
 mkdir -p "$(dirname "$PLUGIN")" "$(dirname "$THEME")"
@@ -195,6 +196,16 @@ if dans_la_session; then
   hyprctl reload >/dev/null
   problemes=$(hyprctl configerrors | sed '/^no errors$/d; /^[[:space:]]*$/d')
   [[ -z $problemes ]] || printf 'Hyprland signale :\n%s\n' "$problemes" >&2
+fi
+
+# Le fichier doit exister pour que la barre le surveille.
+"$CONFIG/bin/fastoche-distance" fermer
+if $racine_ok && [[ -t 0 && ! -f $CONFIG/distance ]]; then
+  etape "Aide à distance"
+  read -rp "Pouvoir voir et commander cet ordinateur depuis le vôtre, quand ils le demandent ? [o/N] " reponse
+  if [[ $reponse == [oOyY]* ]]; then
+    "$ici/aide-a-distance.sh" || echo "  Pas terminé : relancez ./aide-a-distance.sh quand vous voulez." >&2
+  fi
 fi
 
 etape "C'est prêt. Redémarrez l'ordinateur pour tout voir en place."

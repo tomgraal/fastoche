@@ -51,12 +51,33 @@ pour en changer, modifiez ce fichier et relancez `./installer.sh`.
 
 Pour revenir au bureau d'avant : `./desinstaller.sh`.
 
+## Aider à distance
+
+Votre ordinateur doit aussi être sous Omarchy. À préparer une fois, avec les deux
+ordinateurs à côté :
+
+1. sur le vôtre : `omarchy install service tailscale` (gratuit ; il relie les deux
+   ordinateurs par Internet sans rien ouvrir sur la box), et ce dépôt ;
+2. sur le leur : `./aide-a-distance.sh` (l'installation le propose aussi) ;
+3. sur le vôtre : la commande qu'il affiche, `./aider.sh compte@ordinateur`.
+
+Ensuite, quand ils appellent : ils cliquent sur `Menu` > « J'ai besoin d'aide » >
+« Laisser … prendre la main », et vous relancez `./aider.sh compte@ordinateur`. Leur écran
+s'ouvre dans une fenêtre, avec la souris et le clavier.
+
+- Fermé par défaut, et de nouveau fermé au bout de deux heures ou au redémarrage.
+- Seule votre clé peut entrer, seulement par Tailscale, et seulement pour l'écran.
+- Aucun code à dicter : un faux dépanneur au téléphone ne peut rien en faire.
+- La barre affiche « … voit votre écran — Arrêter » pendant tout ce temps.
+
+L'image passe par [gliff](https://github.com/omacom/gliff), fourni avec Omarchy.
+`./aide-a-distance.sh retirer` enlève tout.
+
 ## Dépanner
 
 - La barre et le dock reviennent seuls si on les défait à la souris. Pour les changer
   vraiment : `~/.config/fastoche/shell.json`.
 - `Super+Ctrl+Alt+T` ouvre un terminal, `Super+Ctrl+Alt+M` le menu Omarchy.
-- **À distance** : `omarchy install service tailscale` puis `omarchy install service sunshine` sur leur ordinateur, et Moonlight sur le vôtre. RustDesk ne peut pas contrôler la souris sous Hyprland.
 - **Mises à jour** : leur bureau ne les propose pas. Faites-les vous-même de temps en temps avec `omarchy update`, puis vérifiez que tout s'ouvre.
 
 ## Tester sans rien installer
